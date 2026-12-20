@@ -43,23 +43,24 @@ class AppTheme {
   static ThemeData get light {
     // Start from the navy seed so Material fills in every colour role,
     // then pin the roles we care about to the exact book colours.
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.navy,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: AppColors.ink,
-      onPrimary: AppColors.white,
-      secondary: AppColors.navy,
-      onSecondary: AppColors.white,
-      surface: AppColors.white,
-      onSurface: AppColors.ink,
-      onSurfaceVariant: AppColors.muted,
-      surfaceContainerLowest: AppColors.white,
-      surfaceContainerLow: AppColors.page,
-      outline: AppColors.muted,
-      outlineVariant: AppColors.line,
-      error: AppColors.danger,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.navy,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: AppColors.ink,
+          onPrimary: AppColors.white,
+          secondary: AppColors.navy,
+          onSecondary: AppColors.white,
+          surface: AppColors.white,
+          onSurface: AppColors.ink,
+          onSurfaceVariant: AppColors.muted,
+          surfaceContainerLowest: AppColors.white,
+          surfaceContainerLow: AppColors.page,
+          outline: AppColors.muted,
+          outlineVariant: AppColors.line,
+          error: AppColors.danger,
+        );
 
     final textTheme = _textTheme();
     final cardShape = RoundedRectangleBorder(
@@ -74,14 +75,16 @@ class AppTheme {
       textTheme: textTheme,
       visualDensity: VisualDensity.standard,
 
-      // Main screens have no coloured app bar: the bar blends into the page.
+      // Main tab screens have no app bar (their title is in the body).
+      // Form and detail screens get a plain white bar with a thin line.
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.page,
+        backgroundColor: AppColors.white,
         foregroundColor: AppColors.ink,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge,
+        shape: const Border(bottom: BorderSide(color: AppColors.line)),
       ),
 
       cardTheme: CardThemeData(
@@ -168,8 +171,9 @@ class AppTheme {
         selectedIconTheme: const IconThemeData(color: AppColors.ink),
         unselectedIconTheme: const IconThemeData(color: AppColors.muted),
         selectedLabelTextStyle: textTheme.labelMedium,
-        unselectedLabelTextStyle:
-            textTheme.labelMedium?.copyWith(color: AppColors.muted),
+        unselectedLabelTextStyle: textTheme.labelMedium?.copyWith(
+          color: AppColors.muted,
+        ),
       ),
 
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
@@ -182,8 +186,9 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: AppColors.ink,
-        contentTextStyle:
-            textTheme.bodyMedium?.copyWith(color: AppColors.white),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(
+          color: AppColors.white,
+        ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.input),
         ),

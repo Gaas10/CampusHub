@@ -13,7 +13,7 @@ class CampusHubApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       // Firebase.initializeApp() in main.dart has already succeeded here.
-      // Milestone 2 replaces the Splash → Login step with the AuthGate.
+      // Splash → AuthGate → Login, or the shell for the user's role.
       home: const SplashScreen(),
     );
   }

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
 import '../../widgets/app_logo.dart';
-import 'login_screen.dart';
+import 'auth_gate.dart';
 
 /// The first screen: the university crest while the app gets ready.
 ///
 /// Firebase is already initialised in main.dart before this screen is drawn,
-/// so here we only show the brand for a moment and then open Login.
-/// (In Milestone 2 the AuthGate decides between Login and the role shells.)
+/// so here we only show the brand for a moment and then open the AuthGate,
+/// which decides between Login and the shell for the user's role.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -22,15 +22,15 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(_showFor, _openLogin);
+    Future.delayed(_showFor, _openAuthGate);
   }
 
-  void _openLogin() {
+  void _openAuthGate() {
     // The user may have left this screen already (e.g. hot restart).
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
-    );
+    // pushReplacement: Back must not return to the splash screen.
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute(builder: (_) => const AuthGate()));
   }
 
   @override

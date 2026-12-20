@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../data/auth_repository.dart';
+import '../../repositories/auth_repository.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_logo.dart';
 
@@ -39,16 +39,12 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      final user = await _authRepository.signIn(
+      await _authRepository.signIn(
         email: _emailController.text,
         password: _passwordController.text,
       );
-      if (!mounted) return;
-      // Milestone 2 replaces this with the AuthGate, which opens the
-      // Student, Lecturer or Admin screens for this user's role.
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Logged in as ${user.email}')),
-      );
+      // Nothing else to do: the AuthGate hears the new sign-in state and
+      // opens the Student, Lecturer or Admin shell for this user's role.
     } on AuthFailure catch (e) {
       setState(() => _errorMessage = e.message);
     } finally {
@@ -244,9 +240,8 @@ class _ErrorBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.onErrorContainer,
-                    ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: colors.onErrorContainer),
               ),
             ),
           ],

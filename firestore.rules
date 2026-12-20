@@ -1,33 +1,85 @@
 rules_version = '2';
+
+// CampusHub Phase 2: security rules for the 8 collections.
+// Paste this file in the Firebase console: Firestore › Rules › Publish.
+// The app checks forms on the device; these rules are the real protection.
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
+
+    // ---------- Helpers ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The role comes from the signed-in user's own profile, users/{uid}.role.
+    // A user with no profile document has no role, so every role check fails.
     function role() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
-    function isLecturer() { return signedIn() && role() == 'lecturer'; }
-    function isAdmin() { return signedIn() && role() == 'admin'; }
 
+    function isAdmin() {
+      return signedIn() && role() == 'admin';
+    }
+
+    function isLecturer() {
+      return signedIn() && role() == 'lecturer';
+    }
+
+    // ---------- Collections ----------
+
+    // Faculties: everyone signed in can read them; only the admin changes them.
+    match /faculties/{facultyId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Classes: everyone signed in can read them; only the admin changes them.
+    match /classes/{classId} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Users: you can read your own profile (the AuthGate needs it to find your
+    // role); the admin can read and write every profile.
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow write: if isAdmin();
     }
-    match /courses/{code} {
+
+    // Students: a student reads their own record (to find their class);
+    // lecturers and the admin read all; only the admin writes.
+    match /students/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin() || isLecturer());
+      allow write: if isAdmin();
+    }
+
+    // Courses: everyone signed in can read them; only the admin changes them.
+    match /courses/{courseId} {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
+
+    // Tasks: everyone signed in can read them. A lecturer can create a task
+    // only in their own name, and change or delete only their own tasks.
     match /tasks/{taskId} {
       allow read: if signedIn();
       allow create: if isLecturer() && request.resource.data.createdBy == request.auth.uid;
       allow update, delete: if isLecturer() && resource.data.createdBy == request.auth.uid;
     }
+
+    // Events: everyone signed in can read them; only the admin changes them.
     match /events/{eventId} {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
-    match /announcements/{id} {
+
+    // Announcements: everyone signed in can read them; only the admin changes them.
+    match /announcements/{announcementId} {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
+
+    // Everything else is denied: there is no rule that allows it.
   }
 }
