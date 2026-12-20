@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1080663219216",
+    "project_id": "campushub-eca31",
+    "storage_bucket": "campushub-eca31.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1080663219216:android:ee42ad02e54036bff8be95",
+        "android_client_info": {
+          "package_name": "edu.eau.campushub"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDakxOAr-jGUNj61HyKsc1Y-ayDq29cK9g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

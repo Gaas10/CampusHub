@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flutter and Firebase · Student Handbook</title>
+<style>
+@page { size: A4; margin: 16mm 15mm 18mm 15mm;
+  @bottom-left { content: "Flutter and Firebase · Student Handbook"; font: 8pt "Segoe UI", sans-serif; color: #8A93A6; }
+  @bottom-right { content: counter(page); font: 600 8pt "Segoe UI", sans-serif; color: #0E1726; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+:root {
+  --ink: #0E1726; --muted: #5A6475; --faint: #8A93A6; --line: #E3E6EC; --raised: #F4F6FA;
+  --accent: #3155F5; --accent-soft: #EEF1FF; --navy: #1F3A5F;
+  --ok: #0A7F58; --ok-soft: #E8F6EF; --red: #B42335; --red-soft: #FDECEE;
+  --amber: #B45309; --amber-soft: #FFF4E6; --term: #1E2233;
+}
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { zoom: 0.92; margin: 0; font: 10.5pt/1.55 "Segoe UI", "Inter", system-ui, sans-serif; color: var(--ink); }
+h1, h2, h3, h4 { font-family: "Segoe UI", system-ui, sans-serif; color: var(--ink); margin: 0; }
+p { margin: 0 0 8px; }
+b, strong { font-weight: 600; }
+code, .mono { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; font-size: 0.9em; }
+p code, li code, td code { background: var(--raised); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: #1D3C78; }
+a { color: inherit; text-decoration: none; }
+
+/* ---------- cover ---------- */
+.cover { page: cover; height: 297mm; padding: 26mm 22mm 20mm; display: flex; flex-direction: column;
+  background: linear-gradient(160deg, #F7F7F4 0%, #FFFFFF 55%, #EEF1FF 100%); }
+.cover .top { display: flex; justify-content: space-between; font-size: 9pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cover .crest { margin: 26mm 0 14mm; width: 46mm; height: 46mm; border-radius: 50%; background: #fff; display: grid; place-items: center;
+  box-shadow: 0 0 0 6mm rgba(49,85,245,.07), 0 18px 40px -18px rgba(14,23,38,.35); }
+.cover .crest img { width: 40mm; height: 40mm; object-fit: contain; }
+.cover .kicker { font-size: 10pt; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin-bottom: 4mm; }
+.cover h1 { font-size: 40pt; line-height: 1.04; letter-spacing: -0.03em; font-weight: 700; }
+.cover h1 span { display: block; color: var(--accent); }
+.cover .sub { margin-top: 6mm; font-size: 13pt; color: var(--muted); max-width: 140mm; line-height: 1.5; }
+.cover .chips { margin-top: 9mm; display: flex; gap: 3mm; flex-wrap: wrap; }
+.cover .chips span { padding: 2mm 4mm; border-radius: 99px; background: #fff; border: 1px solid var(--line); font-size: 9.5pt; font-weight: 600; }
+.cover .owner { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 10mm; padding-top: 8mm; border-top: 1px solid var(--line); }
+.cover .owner div { font-size: 9pt; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+.cover .owner div i { display: block; height: 9mm; border-bottom: 1.2px solid #B8C0CC; }
+.cover .uni { margin-top: 8mm; font-size: 9.5pt; color: var(--muted); }
+.cover .uni b { color: var(--ink); }
+
+/* ---------- structure ---------- */
+.part { break-before: page; padding-top: 50mm; }
+.part .pk { font-size: 11pt; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.part h1 { font-size: 34pt; letter-spacing: -0.02em; margin: 3mm 0 5mm; }
+.part p { font-size: 12pt; color: var(--muted); max-width: 140mm; }
+.part ol { margin-top: 10mm; padding: 0; list-style: none; counter-reset: none; }
+.part ol li { padding: 4mm 0; border-top: 1px solid var(--line); font-size: 12pt; display: flex; gap: 6mm; }
+.part ol li span { color: var(--accent); font-weight: 700; width: 12mm; }
+.chapter { break-before: page; }
+.chapter.flow { break-before: auto; margin-top: 12mm; }
+.ch-head { margin-bottom: 6mm; }
+.ch-head .num { font-size: 9pt; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.ch-head h2 { font-size: 22pt; letter-spacing: -0.02em; margin-top: 1mm; line-height: 1.15; }
+.ch-head p { margin-top: 2mm; font-size: 11pt; color: var(--muted); }
+h3 { font-size: 13pt; margin: 7mm 0 2.5mm; letter-spacing: -0.01em; break-after: avoid; }
+h3 .n { display: inline-grid; place-items: center; width: 7mm; height: 7mm; border-radius: 50%; background: var(--accent); color: #fff; font-size: 9pt; margin-right: 2mm; vertical-align: 1px; }
+h4 { font-size: 10.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+ul, ol { margin: 0 0 8px; padding-left: 6mm; }
+li { margin-bottom: 1.5mm; }
+
+/* ---------- where tag ---------- */
+.where { display: inline-flex; align-items: center; gap: 2.5mm; padding: 1.5mm 3.5mm; border-radius: 99px; font-size: 8.5pt; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; margin: 1mm 0 3mm; }
+.where.any { background: var(--accent-soft); color: var(--accent); }
+.where.proj { background: var(--ok-soft); color: var(--ok); }
+.where.web { background: var(--amber-soft); color: var(--amber); }
+.where.code { background: #F1ECFF; color: #6A3FD1; }
+
+/* ---------- terminal ---------- */
+.term { background: var(--term); border-radius: 3mm; overflow: hidden; margin: 2.5mm 0 4mm; break-inside: avoid; }
+.term .bar { display: flex; align-items: center; gap: 1.6mm; padding: 2mm 3.5mm; background: #161A28; }
+.term .bar i { width: 2.2mm; height: 2.2mm; border-radius: 50%; background: #3B4262; }
+.term .bar i:nth-child(1) { background: #FF6B6B; } .term .bar i:nth-child(2) { background: #F5C451; } .term .bar i:nth-child(3) { background: #4CD17A; }
+.term .bar span { margin-left: 3mm; font-size: 8pt; color: #A6ACCD; letter-spacing: .06em; }
+.term pre { margin: 0; padding: 3.5mm 4.5mm; font: 9pt/1.6 "Cascadia Mono", Consolas, monospace; color: #C9D1E6; white-space: pre-wrap; word-break: break-word; font-variant-ligatures: none; }
+.term .p { color: #7F8AA8; }
+.term b { color: #FFFFFF; font-weight: 700; }
+.term .ok { color: #5CDCA6; }
+.term .er { color: #FF7A8A; }
+.term .wn { color: #F5C451; }
+.term .c { color: #7F8AA8; font-style: italic; }
+.term .hl { color: #82AAFF; }
+
+/* code (dart) */
+.code { background: var(--term); border-radius: 3mm; padding: 3.5mm 4.5mm; margin: 2mm 0 4mm; font: 9pt/1.6 "Cascadia Mono", Consolas, monospace; color: #EEFFFF; white-space: pre; break-inside: avoid; font-variant-ligatures: none; }
+.code .k { color: #C792EA; } .code .s { color: #C3E88D; } .code .t { color: #82AAFF; } .code .c { color: #7F8AA8; } .code .add { color: #5CDCA6; font-weight: 700; }
+.code .lbl { display: block; color: #A6ACCD; font: 600 8pt "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 2mm; }
+
+/* ---------- boxes ---------- */
+.box { border-radius: 2.5mm; padding: 3mm 4mm; margin: 3mm 0 4mm; border-left: 1.3mm solid; break-inside: avoid; font-size: 10pt; }
+.box .bk { display: block; font-size: 8pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 1mm; }
+.box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+.tip { background: var(--accent-soft); border-color: var(--accent); } .tip .bk { color: var(--accent); }
+.good { background: var(--ok-soft); border-color: var(--ok); } .good .bk { color: var(--ok); }
+.bad { background: var(--red-soft); border-color: var(--red); } .bad .bk { color: var(--red); }
+.note { background: var(--amber-soft); border-color: var(--amber); } .note .bk { color: var(--amber); }
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 5mm; font-size: 9.5pt; break-inside: auto; }
+th { text-align: left; background: var(--ink); color: #fff; font-weight: 600; padding: 2mm 2.5mm; font-size: 8.5pt; letter-spacing: .04em; }
+td { padding: 2mm 2.5mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr { break-inside: avoid; }
+tr:nth-child(even) td { background: #FAFBFD; }
+td.k { font-weight: 600; white-space: nowrap; }
+
+/* ---------- steps ---------- */
+.steps { list-style: none; padding: 0; counter-reset: s; margin: 2mm 0 4mm; }
+.steps > li { counter-increment: s; position: relative; padding: 0 0 0 10mm; margin-bottom: 2.5mm; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 6.5mm; height: 6.5mm; border-radius: 50%;
+  background: var(--ink); color: #fff; font-size: 8.5pt; font-weight: 700; display: grid; place-items: center; }
+
+/* ---------- figures ---------- */
+.fig { margin: 3mm 0 5mm; break-inside: avoid; text-align: center; }
+.fig img { max-width: 100%; max-height: 92mm; border-radius: 2.5mm; border: 1px solid var(--line); }
+.fig.phones img { height: 80mm; border: 1.5mm solid var(--ink); border-radius: 5mm; margin: 0 2mm; }
+.fig .cap { margin-top: 1.5mm; font-size: 8.5pt; color: var(--muted); }
+.fig .cap b { color: var(--ok); letter-spacing: .1em; font-size: 7.5pt; text-transform: uppercase; margin-right: 2mm; }
+
+/* ---------- road map ---------- */
+.road { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.6mm; margin: 4mm 0 6mm; }
+.road div { background: var(--raised); border-radius: 2.5mm; padding: 2.5mm 2mm; text-align: center; font-size: 8.5pt; line-height: 1.3; }
+.road div b { display: block; font-size: 14pt; color: var(--accent); }
+
+/* ---------- legend ---------- */
+.legend { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 3mm 0 5mm; }
+.legend > div { background: var(--raised); border-radius: 2.5mm; padding: 3mm 3.5mm; font-size: 9.5pt; break-inside: avoid; }
+.legend .sw { display: inline-block; font: 600 8.5pt "Cascadia Mono", Consolas, monospace; padding: 1mm 2.5mm; border-radius: 1.5mm; background: var(--term); margin-bottom: 1.5mm; }
+
+/* ---------- error dictionary ---------- */
+.grp { margin: 7mm 0 2mm; display: flex; align-items: baseline; gap: 3mm; break-after: avoid; }
+.grp b { font-size: 13pt; }
+.grp span { font-size: 9pt; color: var(--muted); }
+.err { border: 1px solid #F3C9CF; border-radius: 3mm; margin: 0 0 3.5mm; overflow: hidden; break-inside: avoid; }
+.err .msg { background: var(--term); padding: 2.6mm 4mm; font: 8.8pt/1.55 "Cascadia Mono", Consolas, monospace; color: #FF7A8A; white-space: pre-wrap; word-break: break-word; display: flex; gap: 3mm; }
+.err .msg .id { flex: none; color: #fff; background: var(--red); border-radius: 1.2mm; padding: 0 1.8mm; font-weight: 700; height: fit-content; font-family: "Segoe UI", sans-serif; }
+.err .body { padding: 2.6mm 4mm 2.8mm; display: grid; grid-template-columns: 13mm 1fr; gap: 1mm 3mm; font-size: 9.5pt; background: #FFFBFB; }
+.err .body .l { font-size: 7.5pt; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding-top: .6mm; }
+.err .body .l.w { color: var(--muted); } .err .body .l.y { color: var(--amber); } .err .body .l.f { color: var(--ok); }
+.err .body .term { margin: 1mm 0 0; }
+
+/* ---------- appendix ---------- */
+.card { border: 1.5px solid var(--ink); border-radius: 4mm; padding: 5mm 6mm; margin: 4mm 0; }
+.card .row { display: grid; grid-template-columns: 58mm 1fr; gap: 4mm; padding: 2.6mm 0; border-bottom: 1px dashed #C7CDD8; font-size: 10pt; }
+.card .row:last-child { border-bottom: 0; }
+.card .row span { color: var(--muted); font-size: 8.5pt; display: block; }
+.check { list-style: none; padding: 0; columns: 2; column-gap: 8mm; }
+.check li { break-inside: avoid; padding: 1.8mm 0 1.8mm 8mm; position: relative; font-size: 9.8pt; border-bottom: 1px solid var(--line); }
+.check li::before { content: ""; position: absolute; left: 0; top: 2.4mm; width: 4mm; height: 4mm; border: 1.5px solid var(--ink); border-radius: 1mm; }
+.lines i { display: block; height: 9mm; border-bottom: 1px solid #C7CDD8; }
+.toc { list-style: none; padding: 0; margin: 4mm 0 0; }
+.toc li { display: flex; gap: 4mm; padding: 2.2mm 0; border-bottom: 1px solid var(--line); font-size: 10.5pt; }
+.toc li.p { margin-top: 4mm; border-bottom: 0; font-size: 8.5pt; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.toc li span { width: 10mm; color: var(--faint); font-weight: 600; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.cols2 > div { min-width: 0; }
+.mini { font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div class="top"><span>Mobile Application Development</span><span>Student Handbook</span></div>
+  <div class="crest"><img src="{{LOGO}}" alt="East Africa University crest"></div>
+  <div class="kicker">Student notebook · setup and help guide</div>
+  <h1>Flutter and Firebase<span>Student Handbook</span></h1>
+  <p class="sub">From an empty laptop to a Flutter app connected to Firebase: the tools, how to check and install them, every command, and what to do when the terminal turns red.</p>
+  <div class="chips"><span>Tools and PATH</span><span>Flutter project</span><span>Firebase project</span><span>flutterfire configure</span><span>Packages</span><span>main.dart</span><span>40+ errors and fixes</span></div>
+  <div class="owner">
+    <div>Student name<i></i></div><div>Student ID<i></i></div>
+    <div>Class<i></i></div><div>Firebase project ID<i></i></div>
+  </div>
+  <p class="uni"><b>East Africa University</b> · Galkayo Campus · Faculty of Computer Science</p>
+</section>
+
+<!-- ============================== HOW TO USE ============================== -->
+<section class="chapter">
+  <div class="ch-head"><div class="num">Start here</div><h2>How to use this handbook</h2>
+    <p>Keep it next to your computer. Follow Part A and Part B in order. When you see red text in your terminal, go to Part C.</p></div>
+
+  <h3>The road from empty laptop to connected app</h3>
+  <div class="road">
+    <div><b>1</b>Install the tools</div><div><b>2</b>Create the Flutter project</div><div><b>3</b>Create the Firebase project</div>
+    <div><b>4</b>Connect with flutterfire</div><div><b>5</b>Add the packages</div><div><b>6</b>Start Firebase in main.dart</div><div><b>7</b>Run and prove it</div>
+  </div>
+
+  <h3>How to read the pages</h3>
+  <div class="legend">
+    <div><span class="sw" style="color:#7F8AA8">C:\Users\student&gt; <span style="color:#fff">node --version</span></span><br>
+      A dark box is <b>your terminal</b>. Type only the <b>white bold text</b> after the <code>&gt;</code>. Never type the grey prompt.</div>
+    <div><span class="sw" style="color:#5CDCA6">v24.20.0</span><br><b>Green</b> is the answer you want to see. If you see it, go to the next command.</div>
+    <div><span class="sw" style="color:#FF7A8A">'dart' is not recognized …</span><br><b>Red</b> is an error. Look for the same words in <a href="#errors"><b>Part C</b></a>. Every red line in this book has an id such as <b>A4</b>.</div>
+    <div><span class="sw" style="color:#F5C451">Warning: Pub installs …</span><br><b>Yellow</b> is a warning. The command worked, but read it: it often tells you to fix your PATH.</div>
+  </div>
+
+  <h3>Where you type each command</h3>
+  <table>
+    <tr><th style="width:42mm">Tag</th><th>Meaning</th></tr>
+    <tr><td><span class="where any">Any terminal</span></td><td>Any folder is fine. Windows: press <b>Start</b>, type <b>PowerShell</b>, press Enter. The prompt looks like <code>C:\Users\student&gt;</code> (PowerShell adds <code>PS</code> in front: same thing).</td></tr>
+    <tr><td><span class="where proj">Project folder</span></td><td>The terminal must be <b>inside your Flutter project</b>, the folder that has <code>pubspec.yaml</code>. The prompt looks like <code>C:\projects\campushub&gt;</code>.</td></tr>
+    <tr><td><span class="where web">Browser</span></td><td>In the Firebase console at <b>console.firebase.google.com</b>.</td></tr>
+    <tr><td><span class="where code">VS Code</span></td><td>You edit a file. Nothing is typed in the terminal.</td></tr>
+  </table>
+
+  <div class="box tip"><span class="bk">Three rules that prevent most problems</span>
+    <ol>
+      <li>Type <b>one command at a time</b>. Wait until the prompt comes back before you type the next one.</li>
+      <li>After you <b>install anything</b>, close the terminal (and VS Code) and open a new one. Old terminals do not see new tools.</li>
+      <li>When the output is long and red, read the <b>last red line first</b>. It usually names the real problem.</li>
+    </ol></div>
+</section>
+
+<!-- ============================== CONTENTS ============================== -->
+<section class="chapter">
+  <div class="ch-head"><div class="num">Contents</div><h2>What is in this handbook</h2></div>
+  <ul class="toc">
+    <li class="p">Part A · Get your computer ready</li>
+    <li><span>1</span><a href="#c1">The tools you need, and how to check them</a></li>
+    <li><span>2</span><a href="#c2">Open the right terminal</a></li>
+    <li><span>3</span><a href="#c3">Install the tools, in this order</a></li>
+    <li><span>4</span><a href="#c4">Add a folder to PATH</a></li>
+    <li><span>5</span><a href="#c5">"Running scripts is disabled"</a></li>
+    <li class="p">Part B · Create and connect</li>
+    <li><span>6</span><a href="#c6">Create the Flutter project</a></li>
+    <li><span>7</span><a href="#c7">Create the Firebase project</a></li>
+    <li><span>8</span><a href="#c8">Turn on Authentication and Firestore</a></li>
+    <li><span>9</span><a href="#c9">Connect the project: flutterfire configure (adds the apps)</a></li>
+    <li><span>10</span><a href="#c10">Add the Firebase packages</a></li>
+    <li><span>11</span><a href="#c11">Start Firebase in main.dart</a></li>
+    <li><span>12</span><a href="#c12">Run the app and prove the connection</a></li>
+    <li class="p">Part C · When something goes wrong</li>
+    <li><span>13</span><a href="#errors">Error dictionary: more than 40 messages and their fixes</a></li>
+    <li><span>14</span><a href="#c14">Your error is not in the list: the rescue routine</a></li>
+    <li class="p">Appendix</li>
+    <li><span>A</span><a href="#apA">Command cheat sheet</a></li>
+    <li><span>B</span><a href="#apB">My project card</a></li>
+    <li><span>C</span><a href="#apC">Setup checklist</a></li>
+    <li><span>D</span><a href="#apD">Notes</a></li>
+  </ul>
+</section>
+
+<!-- ============================== PART A ============================== -->
+<section class="part">
+  <div class="pk">Part A</div><h1>Get your computer ready</h1>
+  <p>Do this part once on each computer. At the end, every check command answers in green.</p>
+  <ol><li><span>1</span>The tools you need</li><li><span>2</span>Open the right terminal</li><li><span>3</span>Install the tools</li><li><span>4</span>Add a folder to PATH</li><li><span>5</span>"Running scripts is disabled"</li></ol>
+</section>
+
+<section class="chapter" id="c1">
+  <div class="ch-head"><div class="num">Chapter 1</div><h2>The tools you need, and how to check them</h2>
+    <p>Check first, install only what is missing. Every check is one short command.</p></div>
+  <table>
+    <tr><th style="width:30mm">Tool</th><th>Why you need it</th><th style="width:38mm">Check command</th><th style="width:36mm">Good answer</th></tr>
+    <tr><td class="k">Git</td><td>Flutter uses it to download and update itself.</td><td><code>git --version</code></td><td>git version 2.x</td></tr>
+    <tr><td class="k">Flutter SDK</td><td>Builds and runs the app. <b>Dart</b> comes inside it.</td><td><code>flutter --version</code></td><td>Flutter 3.x • channel stable</td></tr>
+    <tr><td class="k">VS Code</td><td>Where you write code. It has a terminal built in.</td><td><code>code --version</code></td><td>1.x</td></tr>
+    <tr><td class="k">Node.js and npm</td><td>npm installs the Firebase CLI.</td><td><code>node --version</code><br><code>npm --version</code></td><td>v20 or newer<br>10.x or newer</td></tr>
+    <tr><td class="k">Firebase CLI</td><td>Signs you in to Firebase from the terminal.</td><td><code>firebase --version</code></td><td>13.x or newer</td></tr>
+    <tr><td class="k">FlutterFire CLI</td><td>Connects a Flutter project to a Firebase project.</td><td><code>flutterfire --version</code></td><td>1.x</td></tr>
+    <tr><td class="k">A device</td><td>To run the app: Chrome is enough to start.</td><td><code>flutter devices</code></td><td>Chrome (web)</td></tr>
+  </table>
+
+  <h3>Check everything in one minute</h3>
+  <span class="where any">Any terminal</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>PowerShell · any folder</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>git --version</b>
+<span class="ok">git version 2.47.1.windows.1</span>
+<span class="p">C:\Users\student&gt;</span> <b>flutter --version</b>
+<span class="ok">Flutter 3.x.x • channel stable • https://github.com/flutter/flutter.git</span>
+<span class="p">C:\Users\student&gt;</span> <b>node --version</b>
+<span class="ok">v24.20.0</span>
+<span class="p">C:\Users\student&gt;</span> <b>npm --version</b>
+<span class="er">npm : File C:\...\npm.ps1 cannot be loaded because running scripts is disabled on this system.</span>   <span class="c">← see A2</span>
+<span class="p">C:\Users\student&gt;</span> <b>npm.cmd --version</b>
+<span class="ok">11.6.2</span>
+<span class="p">C:\Users\student&gt;</span> <b>firebase.cmd --version</b>
+<span class="ok">15.38.1</span>
+<span class="p">C:\Users\student&gt;</span> <b>flutterfire --version</b>
+<span class="er">flutterfire : The term 'flutterfire' is not recognized as the name of a cmdlet, function, script file, or operable program.</span>   <span class="c">← see A6</span></pre></div>
+  <p>In this example two lines are red. npm is installed but blocked (A2), and FlutterFire is not installed yet (A6). Everything else is ready.</p>
+
+  <h3>flutter doctor: the full health check</h3>
+  <p><code>flutter doctor</code> checks Flutter and everything around it. A <b>[√]</b> is fine. An <b>[X]</b> or <b>[!]</b> needs attention, but not always for this course.</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>PowerShell · any folder</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>flutter doctor</b>
+Doctor summary (to see all details, run flutter doctor -v):
+<span class="ok">[√] Flutter (Channel stable, 3.x.x, on Microsoft Windows 11)</span>
+<span class="ok">[√] Windows Version</span>
+<span class="er">[X] Android toolchain - develop for Android devices</span>
+<span class="er">    X Unable to locate Android SDK.</span>
+<span class="ok">[√] Chrome - develop for the web</span>
+<span class="ok">[√] VS Code</span>
+<span class="ok">[√] Connected device (2 available)</span>
+<span class="ok">[√] Network resources</span></pre></div>
+  <div class="box good"><span class="bk">Good enough to start</span><p>The Android line can stay red while you learn: run the app in <b>Chrome</b>. Install Android Studio later when you want to run on a phone or emulator (see 3.7).</p></div>
+</section>
+
+<section class="chapter" id="c2">
+  <div class="ch-head"><div class="num">Chapter 2</div><h2>Open the right terminal</h2>
+    <p>Half of all setup errors come from typing a command in the wrong folder.</p></div>
+  <div class="cols2">
+    <div>
+      <h3><span class="n">1</span>Any terminal</h3>
+      <p>For installing tools and signing in. The folder does not matter.</p>
+      <ul><li>Windows: press <b>Start</b>, type <b>PowerShell</b>, press Enter.</li><li>Mac: open <b>Terminal</b>.</li></ul>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span>Any terminal</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>_</b></pre></div>
+    </div>
+    <div>
+      <h3><span class="n">2</span>Terminal in the project folder</h3>
+      <p>For every command that works on <b>your app</b>.</p>
+      <ul><li>VS Code: <b>File › Open Folder</b>, choose your project.</li><li>Then <b>Terminal › New Terminal</b> (Ctrl + `).</li></ul>
+      <div class="term"><div class="bar"><i></i><i></i><i></i><span>VS Code terminal</span></div><pre><span class="p">C:\projects\campushub&gt;</span> <b>_</b></pre></div>
+    </div>
+  </div>
+
+  <h3>Am I in the project folder? Check with dir</h3>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Project folder</span></div><pre><span class="p">C:\projects\campushub&gt;</span> <b>dir</b>
+Mode          LastWriteTime        Length Name
+d-----                                    android
+d-----                                    lib
+d-----                                    web
+-a----                                <span class="ok">pubspec.yaml</span>   <span class="c">← you are in the right place</span></pre></div>
+  <p>If <code>dir</code> does not list <b>pubspec.yaml</b>, move into the project:</p>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Moving between folders</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>cd C:\projects\campushub</b>     <span class="c"># go into a folder</span>
+<span class="p">C:\projects\campushub&gt;</span> <b>cd ..</b>                    <span class="c"># go up one folder</span>
+<span class="p">C:\projects&gt;</span> <b>cd campushub</b>                     <span class="c"># go into a folder inside this one</span>
+<span class="p">C:\projects\campushub&gt;</span></pre></div>
+  <div class="box tip"><span class="bk">Command Prompt also works</span><p>VS Code can open <b>Command Prompt</b> instead of PowerShell (the arrow next to <b>+</b> in the terminal panel). Command Prompt does not have the "running scripts is disabled" problem from Chapter 5.</p></div>
+</section>
+
+<section class="chapter" id="c3">
+  <div class="ch-head"><div class="num">Chapter 3</div><h2>Install the tools, in this order</h2>
+    <p>Git → Flutter → VS Code → Node.js → Firebase CLI → FlutterFire CLI. Check first; skip anything that already answers in green.</p></div>
+
+  <h3><span class="n">1</span>Git</h3>
+  <span class="where any">Any terminal</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Install Git</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>git --version</b>
+<span class="er">git : The term 'git' is not recognized as the name of a cmdlet, function, script file, or operable program.</span>
+<span class="p">C:\Users\student&gt;</span> <b>winget install --id Git.Git -e</b>
+<span class="ok">Successfully installed</span>
+<span class="c"># close the terminal, open a new one</span>
+<span class="p">C:\Users\student&gt;</span> <b>git --version</b>
+<span class="ok">git version 2.47.1.windows.1</span></pre></div>
+  <p class="mini">No winget? Download from <b>git-scm.com</b>, run the installer and keep every default.</p>
+
+  <h3><span class="n">2</span>Flutter SDK (Dart is inside it)</h3>
+  <ol class="steps">
+    <li>Open <b>docs.flutter.dev</b> › Get started › Install › Windows, and download the Flutter SDK <b>zip</b>.</li>
+    <li>Make the folder <code>C:\src</code> and extract the zip into it, so that this file exists: <code>C:\src\flutter\bin\flutter.bat</code>.</li>
+    <li>Do <b>not</b> put Flutter in <code>C:\Program Files</code>: it needs admin rights there and updates fail.</li>
+    <li>Add <code>C:\src\flutter\bin</code> to PATH (Chapter 4). Close and reopen the terminal.</li>
+  </ol>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Check Flutter and Dart</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>flutter --version</b>
+<span class="ok">Flutter 3.x.x • channel stable</span>
+<span class="ok">Dart 3.x.x</span>
+<span class="p">C:\Users\student&gt;</span> <b>dart --version</b>
+<span class="ok">Dart SDK version: 3.x.x (stable)</span></pre></div>
+  <div class="box note"><span class="bk">The first run is slow</span><p>The first <code>flutter</code> command downloads the Dart SDK and tools. Wait for it to finish, even if it takes a few minutes.</p></div>
+
+  <h3><span class="n">3</span>VS Code and the Flutter extension</h3>
+  <ol class="steps">
+    <li>Download from <b>code.visualstudio.com</b>. In the installer, keep <b>Add to PATH</b> ticked.</li>
+    <li>Open VS Code › <b>Extensions</b> (Ctrl + Shift + X) › search <b>Flutter</b> › <b>Install</b>. The Dart extension comes with it.</li>
+  </ol>
+
+  <h3><span class="n">4</span>Node.js and npm</h3>
+  <p>Most students are missing this one. <b>npm comes inside Node.js</b>, so you install one thing.</p>
+  <span class="where any">Any terminal</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Install Node.js</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>node --version</b>
+<span class="er">node : The term 'node' is not recognized as the name of a cmdlet, function, script file, or operable program.</span>
+<span class="p">C:\Users\student&gt;</span> <b>winget install OpenJS.NodeJS.LTS</b>
+<span class="ok">Successfully installed</span>
+<span class="c"># close every terminal and VS Code, open a new terminal</span>
+<span class="p">C:\Users\student&gt;</span> <b>node --version</b>
+<span class="ok">v24.20.0</span>
+<span class="p">C:\Users\student&gt;</span> <b>npm.cmd --version</b>
+<span class="ok">11.6.2</span></pre></div>
+  <div class="box tip"><span class="bk">From the website instead</span><p>Open <b>nodejs.org</b>, download the <b>LTS</b> Windows Installer (.msi), run it, click <b>Next</b> and keep every default (<b>Add to PATH</b> stays on), then <b>Finish</b>. Open a new terminal and check.</p></div>
+
+  <h3><span class="n">5</span>Firebase CLI, then sign in</h3>
+  <span class="where any">Any terminal</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Install and sign in</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>npm.cmd install -g firebase-tools</b>
+<span class="ok">added 650 packages in 45s</span>
+<span class="p">C:\Users\student&gt;</span> <b>firebase.cmd --version</b>
+<span class="ok">15.38.1</span>
+<span class="p">C:\Users\student&gt;</span> <b>firebase.cmd login</b>
+? Allow Firebase to collect CLI and Emulator Suite usage and error reporting information? <span class="hl">(Y/n)</span> <b>n</b>
+Visit this URL on this device to log in: https://accounts.google.com/o/oauth2/...
+Waiting for authentication...
+<span class="c"># the browser opens: choose your Google account, click Allow</span>
+<span class="ok">✔  Success! Logged in as student@gmail.com</span>
+<span class="p">C:\Users\student&gt;</span> <b>firebase.cmd projects:list</b>
+<span class="ok">│ campusHub │ campushub-eca31 │ ...</span>      <span class="c">← your project appears here after Chapter 7</span></pre></div>
+  <div class="box note"><span class="bk">Why .cmd?</span><p><code>npm.cmd</code> and <code>firebase.cmd</code> are the same tools as <code>npm</code> and <code>firebase</code>. On many Windows computers the plain names fail with "running scripts is disabled" (A2, A3). The <code>.cmd</code> names always work. Chapter 5 explains.</p></div>
+
+  <h3><span class="n">6</span>FlutterFire CLI</h3>
+  <span class="where any">Any terminal</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Install FlutterFire</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>dart pub global activate flutterfire_cli</b>
+Resolving dependencies...
+<span class="wn">Warning: Pub installs executables into C:\Users\student\AppData\Local\Pub\Cache\bin, which is not on your path.</span>
+<span class="wn">You can fix that by adding that directory to your system's "Path" environment variable.</span>
+<span class="ok">Activated flutterfire_cli 1.x.x.</span>
+<span class="c"># add %LOCALAPPDATA%\Pub\Cache\bin to PATH (Chapter 4), open a new terminal</span>
+<span class="p">C:\Users\student&gt;</span> <b>flutterfire --version</b>
+<span class="ok">1.x.x</span></pre></div>
+  <p>The yellow warning is important: if you ignore it, <code>flutterfire</code> is "not recognized" (A6).</p>
+
+  <h3><span class="n">7</span>A device to run the app</h3>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Which devices can run my app?</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>flutter devices</b>
+Found 2 connected devices:
+<span class="ok">  Windows (desktop) • windows • windows-x64</span>
+<span class="ok">  Chrome (web)      • chrome  • web-javascript</span></pre></div>
+  <p><b>Chrome</b> is enough for this course. For a phone or emulator, install <b>Android Studio</b>, open <b>Device Manager</b>, and create an emulator <b>with Google Play</b> (Firebase sign-in needs Google Play services).</p>
+</section>
+
+<section class="chapter" id="c4">
+  <div class="ch-head"><div class="num">Chapter 4</div><h2>Add a folder to PATH</h2>
+    <p>PATH is the list of folders where Windows looks for commands. If a command is "not recognized", its folder is usually missing from PATH. Node.js adds its own folder when you install it.</p></div>
+  <table>
+    <tr><th>Folder to add</th><th>Gives you</th></tr>
+    <tr><td><code>C:\src\flutter\bin</code></td><td><code>flutter</code> and <code>dart</code></td></tr>
+    <tr><td><code>%LOCALAPPDATA%\Pub\Cache\bin</code></td><td><code>flutterfire</code></td></tr>
+  </table>
+
+  <h3>Method 1: with clicks</h3>
+  <ol class="steps">
+    <li>Press <b>Start</b>, type <b>environment</b>, open <b>Edit the system environment variables</b>.</li>
+    <li>Click <b>Environment Variables…</b></li>
+    <li>Under <b>User variables</b>, select <b>Path</b> and click <b>Edit</b>.</li>
+    <li>Click <b>New</b> and paste the folder, for example <code>C:\src\flutter\bin</code>.</li>
+    <li>Click <b>OK</b> three times.</li>
+    <li>Close <b>every</b> terminal and VS Code. Open a new terminal and check.</li>
+  </ol>
+
+  <h3>Method 2: with one command</h3>
+  <span class="where any">Any terminal (PowerShell)</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Adds both folders to your user PATH</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>[Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path','User') + ';C:\src\flutter\bin;' + $env:LOCALAPPDATA + '\Pub\Cache\bin', 'User')</b></pre></div>
+  <p>It prints nothing. Close every terminal and VS Code, then open a new terminal.</p>
+
+  <h3>Check that it worked</h3>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>New terminal</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>where.exe flutter</b>
+<span class="ok">C:\src\flutter\bin\flutter.bat</span>
+<span class="p">C:\Users\student&gt;</span> <b>where.exe flutterfire</b>
+<span class="ok">C:\Users\student\AppData\Local\Pub\Cache\bin\flutterfire.bat</span></pre></div>
+  <p class="mini">Type <code>where.exe</code>, not <code>where</code>: in PowerShell, <code>where</code> means something else.</p>
+  <h4>Quick fix for one terminal only (useful in a lab; it ends when you close the terminal)</h4>
+  <div class="term"><pre><span class="p">C:\Users\student&gt;</span> <b>$env:Path = "C:\src\flutter\bin;$env:LOCALAPPDATA\Pub\Cache\bin;$env:Path"</b></pre></div>
+</section>
+
+<section class="chapter" id="c5">
+  <div class="ch-head"><div class="num">Chapter 5</div><h2>"Running scripts is disabled"</h2>
+    <p>The most common error on Windows. The tool is installed; PowerShell just refuses to start it.</p></div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>PowerShell</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>npm install -g firebase-tools</b>
+<span class="er">npm : File C:\Users\student\AppData\Local\Microsoft\WinGet\Packages\OpenJS.NodeJS.LTS_...\npm.ps1 cannot be loaded
+because running scripts is disabled on this system. For more information, see about_Execution_Policies.</span>
+<span class="er">    + CategoryInfo          : SecurityError: (:) [], PSSecurityException</span>
+<span class="er">    + FullyQualifiedErrorId : UnauthorizedAccess</span></pre></div>
+  <p><b>Why:</b> npm, firebase and flutterfire each come with two starters: a <code>.ps1</code> file and a <code>.cmd</code> (or <code>.bat</code>) file. PowerShell picks the <code>.ps1</code> file, and Windows blocks <code>.ps1</code> files by default.</p>
+
+  <h3><span class="n">1</span>Fix 1: type the .cmd name (changes nothing on the computer)</h3>
+  <table>
+    <tr><th>Instead of</th><th>Type</th></tr>
+    <tr><td><code>npm install -g firebase-tools</code></td><td><code>npm.cmd install -g firebase-tools</code></td></tr>
+    <tr><td><code>firebase login</code></td><td><code>firebase.cmd login</code></td></tr>
+    <tr><td><code>flutterfire configure …</code></td><td><code>flutterfire.bat configure …</code></td></tr>
+  </table>
+
+  <h3><span class="n">2</span>Fix 2: allow scripts for your own account (your own laptop)</h3>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>PowerShell · once</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</b>
+Do you want to change the execution policy? [Y] Yes  [A] Yes to All  [N] No ... : <b>Y</b></pre></div>
+  <p>After this, the plain names <code>npm</code>, <code>firebase</code> and <code>flutterfire</code> work. It changes a Windows security setting for your user only. On a university lab computer, ask the lab technician instead.</p>
+
+  <h3><span class="n">3</span>Fix 3: use Command Prompt</h3>
+  <p>Command Prompt (<code>cmd</code>) does not run <code>.ps1</code> files, so the problem never appears there. In VS Code: the arrow next to <b>+</b> in the terminal panel › <b>Command Prompt</b>.</p>
+</section>
+
+<!-- ============================== PART B ============================== -->
+<section class="part">
+  <div class="pk">Part B</div><h1>Create and connect</h1>
+  <p>A Flutter project on your computer, a Firebase project in the cloud, and the bridge between them. Your own values: the <b>project name</b> and the <b>Firebase project ID</b>.</p>
+  <ol><li><span>6</span>Create the Flutter project</li><li><span>7</span>Create the Firebase project</li><li><span>8</span>Turn on Authentication and Firestore</li><li><span>9</span>Connect: flutterfire configure</li><li><span>10</span>Add the packages</li><li><span>11</span>Start Firebase in main.dart</li><li><span>12</span>Run and prove it</li></ol>
+</section>
+
+<section class="chapter" id="c6">
+  <div class="ch-head"><div class="num">Chapter 6</div><h2>Create the Flutter project</h2>
+    <p>Skip this chapter if you already have a project: open its folder and check that it has <code>pubspec.yaml</code>.</p></div>
+  <span class="where any">Any terminal</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>Create the project</span></div><pre><span class="p">C:\Users\student&gt;</span> <b>mkdir C:\projects</b>                      <span class="c"># a folder for all your projects</span>
+<span class="p">C:\Users\student&gt;</span> <b>cd C:\projects</b>
+<span class="p">C:\projects&gt;</span> <b>flutter create --org edu.eau campushub</b>
+Creating project campushub...
+Resolving dependencies in `campushub`...
+Wrote 129 files.
+<span class="ok">All done!</span>
+<span class="p">C:\projects&gt;</span> <b>cd campushub</b>
+<span class="p">C:\projects\campushub&gt;</span> <b>code .</b>                     <span class="c"># opens the project in VS Code</span></pre></div>
+  <table>
+    <tr><th style="width:42mm">Part of the command</th><th>Meaning</th></tr>
+    <tr><td><code>campushub</code></td><td>The <b>project name</b>. It becomes the folder name and the <code>name:</code> in pubspec.yaml.</td></tr>
+    <tr><td><code>--org edu.eau</code></td><td>Optional. Makes the Android package <code>edu.eau.campushub</code>. Without it you get <code>com.example.campushub</code>.</td></tr>
+  </table>
+  <h3>Name rules</h3>
+  <table>
+    <tr><th>Name</th><th>OK?</th><th>Why</th></tr>
+    <tr><td><code>campushub</code></td><td style="color:var(--ok);font-weight:700">Yes</td><td>lowercase letters</td></tr>
+    <tr><td><code>campus_hub</code></td><td style="color:var(--ok);font-weight:700">Yes</td><td>underscores are allowed</td></tr>
+    <tr><td><code>CampusHub</code></td><td style="color:var(--red);font-weight:700">No</td><td>no capital letters</td></tr>
+    <tr><td><code>campus-hub</code>, <code>campus hub</code></td><td style="color:var(--red);font-weight:700">No</td><td>no dashes or spaces (error B1)</td></tr>
+    <tr><td><code>2campus</code></td><td style="color:var(--red);font-weight:700">No</td><td>cannot start with a number</td></tr>
+  </table>
+  <h3>Run it once, before Firebase</h3>
+  <p>If the empty app runs, Flutter is healthy, and any later error comes from the Firebase steps.</p>
+  <span class="where proj">Project folder</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>VS Code terminal</span></div><pre><span class="p">C:\projects\campushub&gt;</span> <b>flutter run -d chrome</b>
+Launching lib\main.dart on Chrome in debug mode...
+<span class="ok">Flutter run key commands.</span>   <span class="c"># Chrome opens the counter app</span></pre></div>
+</section>
+
+<section class="chapter" id="c7">
+  <div class="ch-head"><div class="num">Chapter 7</div><h2>Create the Firebase project</h2>
+    <p>The Firebase project lives in Google's cloud. It holds your users and your database.</p></div>
+  <span class="where web">Browser · console.firebase.google.com</span>
+  <ol class="steps">
+    <li>Open <b>console.firebase.google.com</b> and sign in with the <b>same Google account</b> you used for <code>firebase login</code>.</li>
+    <li>Click <b>Create a new Firebase project</b> and type a name, for example <b>campusHub</b>.</li>
+    <li>Follow the screens. Google Analytics is optional for a class project.</li>
+    <li>When you see <b>Your Firebase project is ready</b>, click <b>Continue</b>.</li>
+  </ol>
+  <div class="fig"><img src="{{IMG_CREATE}}" alt="Creating the campusHub project in the Firebase console"><div class="cap"><b>Real screenshot</b>Creating the campusHub project</div></div>
+  <h3>Project name and project ID are different</h3>
+  <table>
+    <tr><th></th><th>Example</th><th>Where you see it</th><th>Used in commands?</th></tr>
+    <tr><td class="k">Project name</td><td><code>campusHub</code></td><td>Top of the console</td><td>No</td></tr>
+    <tr><td class="k">Project ID</td><td><code>campushub-eca31</code></td><td>⚙ Project settings › General</td><td style="color:var(--ok);font-weight:700">Yes, always</td></tr>
+  </table>
+  <div class="box note"><span class="bk">Write your project ID on your project card</span><p>Firebase adds random letters to make the ID unique. Copy it from <b>Project settings</b> and write it in Appendix B. Every <code>flutterfire</code> command needs it.</p></div>
+  <div class="box tip"><span class="bk">Free plan</span><p>Stay on the <b>Spark</b> (free) plan. Authentication and Firestore are free for a class project. No credit card is needed.</p></div>
+</section>
+
+<section class="chapter" id="c8">
+  <div class="ch-head"><div class="num">Chapter 8</div><h2>Turn on Authentication and Firestore</h2>
+    <p>Two switches in the console. Your app can sign users in only after the first, and save data only after the second.</p></div>
+  <h3><span class="n">1</span>Authentication: Email/Password</h3>
+  <span class="where web">Browser</span>
+  <ol class="steps">
+    <li>In the menu, open <b>Authentication</b> and click <b>Get started</b>.</li>
+    <li>Under <b>Native providers</b>, click <b>Email/Password</b>.</li>
+    <li>Turn on <b>Enable</b> and click <b>Save</b>. The status shows <b>Enabled</b>.</li>
+    <li>Open the <b>Users</b> tab › <b>Add user</b> to create test accounts (email and password).</li>
+  </ol>
+  <div class="fig"><img src="{{IMG_AUTH}}" alt="Turning on Email/Password sign-in"><div class="cap"><b>Real screenshot</b>Email/Password is Enabled</div></div>
+
+  <h3><span class="n">2</span>Cloud Firestore database</h3>
+  <span class="where web">Browser</span>
+  <ol class="steps">
+    <li>Open <b>Firestore</b> (under <b>Databases &amp; Storage</b>) and click <b>Create database</b>.</li>
+    <li>Choose <b>Standard edition</b>.</li>
+    <li>Keep the Database ID <b>(default)</b>. Choose a location, for example <b>europe-west1 (Belgium)</b>. It cannot be changed later.</li>
+    <li>Choose <b>Start in production mode</b>, click <b>Next</b>, then <b>Create</b>.</li>
+  </ol>
+  <div class="fig"><img src="{{IMG_FIRESTORE}}" alt="Creating the Firestore database"><div class="cap"><b>Real screenshot</b>Edition, location and production mode</div></div>
+  <div class="box bad"><span class="bk">Never choose test mode</span><p>Test mode lets anyone on the internet read and write your data for 30 days. Production mode closes everything; you open only what your app needs with Security Rules.</p></div>
+  <div class="box tip"><span class="bk">Does the database add a file to my project?</span><p>No. The database lives in Google's cloud and its name is <b>(default)</b>. Your app finds it through the project ID inside <code>lib/firebase_options.dart</code> (Chapter 9).</p></div>
+</section>
+
+<section class="chapter" id="c9">
+  <div class="ch-head"><div class="num">Chapter 9</div><h2>Connect the project: flutterfire configure</h2>
+    <p>The one command that connects your Flutter project to your Firebase project. It also <b>adds the apps</b> (Android, web) to Firebase for you.</p></div>
+  <div class="box tip"><span class="bk">"Add app" in the console</span><p>On the project page you can click <b>Add app › Flutter</b>. Firebase then shows a guide with the same two commands as this chapter. You do <b>not</b> need to register the Android and web apps by hand: <code>flutterfire configure</code> does it.</p></div>
+  <div class="fig"><img src="{{IMG_FFGUIDE}}" alt="Firebase console guide showing the flutterfire commands"><div class="cap"><b>Real screenshot</b>Add app › Flutter: the console shows the configure command</div></div>
+
+  <span class="where proj">Project folder</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>VS Code terminal · C:\projects\campushub</span></div><pre><span class="p">C:\projects\campushub&gt;</span> <b>flutterfire configure --project=campushub-eca31 --platforms=android,web</b>
+i Found 1 Firebase projects. Selecting project campushub-eca31.
+i Firebase android app edu.eau.campushub registered.
+i Firebase web app campushub (web) registered.
+<span class="ok">Firebase configuration file lib\firebase_options.dart generated successfully with the following Firebase apps:</span>
+<span class="ok">Platform  Firebase App Id</span>
+<span class="ok">web       1:1080663219216:web:...</span>
+<span class="ok">android   1:1080663219216:android:...</span></pre></div>
+  <table>
+    <tr><th style="width:52mm">Part of the command</th><th>Meaning</th></tr>
+    <tr><td><code>--project=campushub-eca31</code></td><td><b>Your</b> project ID (Chapter 7). Not the project name.</td></tr>
+    <tr><td><code>--platforms=android,web</code></td><td>Which apps to register. On a Mac add <code>ios</code>. If you leave it out, the tool asks you.</td></tr>
+  </table>
+  <h3>What it created</h3>
+  <table>
+    <tr><th>File</th><th>What it is</th></tr>
+    <tr><td><code>lib/firebase_options.dart</code></td><td>Your project ID and app keys, for each platform. <b>Never edit it by hand</b>: run the command again instead.</td></tr>
+    <tr><td><code>android/app/google-services.json</code></td><td>The Android settings.</td></tr>
+    <tr><td><code>firebase.json</code></td><td>Remembers your choices for the next run.</td></tr>
+  </table>
+  <div class="box good"><span class="bk">Check in the console</span><p><b>⚙ Project settings › General › Your apps</b> now lists an <b>Android</b> app and a <b>Web</b> app.</p></div>
+  <div class="box note"><span class="bk">Running scripts is disabled?</span><p>Type <code>flutterfire.bat configure --project=… --platforms=android,web</code> (Chapter 5).</p></div>
+</section>
+
+<section class="chapter" id="c10">
+  <div class="ch-head"><div class="num">Chapter 10</div><h2>Add the Firebase packages</h2>
+    <p>Only the packages your app uses. Then run configure once more.</p></div>
+  <span class="where proj">Project folder</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>VS Code terminal · C:\projects\campushub</span></div><pre><span class="p">C:\projects\campushub&gt;</span> <b>flutter pub add firebase_core firebase_auth cloud_firestore</b>
+Resolving dependencies...
++ cloud_firestore 6.x.x
++ firebase_auth 6.x.x
++ firebase_core 4.x.x
+<span class="ok">Changed 24 dependencies!</span>
+<span class="p">C:\projects\campushub&gt;</span> <b>flutterfire configure --project=campushub-eca31 --platforms=android,web</b>
+<span class="ok">Firebase configuration file lib\firebase_options.dart generated successfully ...</span>
+<span class="p">C:\projects\campushub&gt;</span> <b>flutter pub get</b>
+<span class="ok">Got dependencies!</span></pre></div>
+  <table>
+    <tr><th style="width:38mm">Package</th><th>What it gives your app</th></tr>
+    <tr><td><code>firebase_core</code></td><td>Always needed. Connects the app to the Firebase project.</td></tr>
+    <tr><td><code>firebase_auth</code></td><td>Sign up, log in and log out with email and password.</td></tr>
+    <tr><td><code>cloud_firestore</code></td><td>The database, with live updates.</td></tr>
+  </table>
+  <p>Open <code>pubspec.yaml</code>: the three packages are now under <code>dependencies:</code>.</p>
+  <div class="code"><span class="lbl">pubspec.yaml</span>dependencies:
+  flutter:
+    sdk: flutter
+  <span class="add">cloud_firestore: ^6.x.x</span>
+  <span class="add">firebase_auth: ^6.x.x</span>
+  <span class="add">firebase_core: ^4.x.x</span></div>
+  <div class="box tip"><span class="bk">Rule</span><p>Run <code>flutterfire configure</code> again whenever you add a Firebase package or a platform. If it asks to reuse the existing values, answer <b>yes</b>.</p></div>
+</section>
+
+<section class="chapter" id="c11">
+  <div class="ch-head"><div class="num">Chapter 11</div><h2>Start Firebase in main.dart</h2>
+    <p>Firebase must start before the first screen. Add five lines; keep everything else.</p></div>
+  <span class="where code">VS Code · lib/main.dart</span>
+  <div>
+    <div><div class="code"><span class="lbl">Before (as flutter create made it)</span><span class="k">import</span> <span class="s">'package:flutter/material.dart'</span>;
+
+<span class="k">void</span> main() {
+  runApp(<span class="k">const</span> <span class="t">MyApp</span>());
+}
+
+<span class="k">class</span> <span class="t">MyApp</span> <span class="k">extends</span> <span class="t">StatelessWidget</span> {
+  <span class="c">// your app</span>
+}</div></div>
+    <div><div class="code"><span class="lbl">After (+ new, ~ changed)</span>  <span class="k">import</span> <span class="s">'package:flutter/material.dart'</span>;
+<span class="add">+</span> <span class="k">import</span> <span class="s">'package:firebase_core/firebase_core.dart'</span>;
+<span class="add">+</span> <span class="k">import</span> <span class="s">'firebase_options.dart'</span>;
+
+<span class="add">~</span> <span class="t">Future</span>&lt;<span class="k">void</span>&gt; main() <span class="k">async</span> {
+<span class="add">+</span>   <span class="t">WidgetsFlutterBinding</span>.ensureInitialized();
+<span class="add">+</span>   <span class="k">await</span> <span class="t">Firebase</span>.initializeApp(
+<span class="add">+</span>     options: <span class="t">DefaultFirebaseOptions</span>.currentPlatform,
+<span class="add">+</span>   );
+    runApp(<span class="k">const</span> <span class="t">MyApp</span>());
+  }</div></div>
+  </div>
+  <table>
+    <tr><th style="width:70mm">Line</th><th>What it does</th></tr>
+    <tr><td><code>import '…firebase_core.dart';</code></td><td>Gives you the <b>Firebase</b> class.</td></tr>
+    <tr><td><code>import 'firebase_options.dart';</code></td><td>The settings file from Chapter 9.</td></tr>
+    <tr><td><code>Future&lt;void&gt; main() async</code></td><td>main must <b>wait</b> for Firebase, so it becomes async.</td></tr>
+    <tr><td><code>WidgetsFlutterBinding.ensureInitialized();</code></td><td>Starts Flutter's engine before Firebase uses it.</td></tr>
+    <tr><td><code>await Firebase.initializeApp(…);</code></td><td>Connects to <b>your</b> project. <b>await</b> waits until it is ready.</td></tr>
+  </table>
+  <div class="box note"><span class="bk">Keep your own app class</span><p>A new project calls it <code>MyApp</code>. CampusHub calls it <code>CampusHubApp</code>. Write <b>your</b> class inside <code>runApp(…)</code>. Your screens and design do not change.</p></div>
+</section>
+
+<section class="chapter" id="c12">
+  <div class="ch-head"><div class="num">Chapter 12</div><h2>Run the app and prove the connection</h2>
+    <p>Check the code, run the app, then make Firebase answer you.</p></div>
+  <span class="where proj">Project folder</span>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>VS Code terminal · C:\projects\campushub</span></div><pre><span class="p">C:\projects\campushub&gt;</span> <b>flutter analyze</b>
+Analyzing campushub...
+<span class="ok">No issues found! (ran in 3.2s)</span>
+<span class="p">C:\projects\campushub&gt;</span> <b>flutter run -d chrome</b>
+Launching lib\main.dart on Chrome in debug mode...
+Waiting for connection from debug service on Chrome...
+<span class="ok">Flutter run key commands.</span>
+r Hot reload.   R Hot restart.   q Quit.</pre></div>
+  <h3>Three levels of proof</h3>
+  <table>
+    <tr><th style="width:8mm">#</th><th>What you see</th><th>What it proves</th></tr>
+    <tr><td>1</td><td>The app opens and the terminal shows <b>no red Firebase error</b>.</td><td><code>Firebase.initializeApp()</code> worked.</td></tr>
+    <tr><td>2</td><td>On a Login screen, a <b>wrong password</b> shows "Email or password is incorrect."</td><td>Firebase Authentication received the request and answered.</td></tr>
+    <tr><td>3</td><td>A user from <b>Authentication › Users</b> with the <b>right password</b> sees "Logged in as …".</td><td>Real sign-in works.</td></tr>
+  </table>
+  <div class="fig phones"><img src="{{IMG_SPLASH}}" alt="CampusHub splash screen"><img src="{{IMG_LOGIN}}" alt="CampusHub login with Firebase error message"><div class="cap"><b>Real screenshots</b>CampusHub in Chrome: the red message comes from Firebase</div></div>
+  <div class="box tip"><span class="bk">Keys while the app runs</span><p><b>r</b> hot reload (keeps the state) · <b>R</b> hot restart · <b>q</b> quit. If Chrome shows an old version, press <b>Ctrl + Shift + R</b> in Chrome.</p></div>
+</section>
+
+<!-- ============================== PART C ============================== -->
+<section class="part">
+  <div class="pk">Part C</div><h1>When something goes wrong</h1>
+  <p>Find your red line in the dictionary. Each entry says when you see it, why it happens, and the fix. The ids match the red lines in Parts A and B.</p>
+  <ol><li><span>A</span>Tools and PATH</li><li><span>B</span>Creating the Flutter project</li><li><span>C</span>Firebase sign-in</li><li><span>D</span>flutterfire configure and packages</li><li><span>E</span>main.dart and the code</li><li><span>F</span>Running the app</li><li><span>G</span>Firebase answers at run time</li></ol>
+</section>
+
+<section class="chapter" id="errors">
+  <div class="ch-head"><div class="num">Chapter 13</div><h2>Error dictionary</h2>
+    <p>Search with your eyes for the first words of your red line. Messages are shortened with <b>…</b>; paths show <code>student</code> where yours shows your user name.</p></div>
+
+  <div class="grp"><b>A · Tools and PATH</b><span>while installing or checking tools</span></div>
+
+  <div class="err"><div class="msg"><span class="id">A1</span><span>node : The term 'node' is not recognized as the name of a cmdlet, function, script file, or operable program.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>node --version</code></span><span class="l y">Why</span><span>Node.js is not installed, or the terminal was opened before you installed it.</span><span class="l f">Fix</span><span>Install Node.js LTS (3.4). Then close <b>every</b> terminal and VS Code and open a new one. Still red: restart the computer.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">A2</span><span>npm : File C:\…\npm.ps1 cannot be loaded because running scripts is disabled on this system.</span></div>
+  <div class="body"><span class="l w">When</span><span>Any <code>npm</code> command in PowerShell.</span><span class="l y">Why</span><span>npm is installed. PowerShell blocks its <code>.ps1</code> starter.</span><span class="l f">Fix</span><span>Type <code>npm.cmd</code> instead of <code>npm</code>, or allow scripts (Chapter 5).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">A3</span><span>firebase : File C:\…\firebase.ps1 cannot be loaded because running scripts is disabled on this system.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>firebase login</code>, <code>firebase --version</code></span><span class="l y">Why</span><span>Good news: the Firebase CLI <b>is installed</b>. PowerShell blocks the <code>.ps1</code> starter.</span><span class="l f">Fix</span><span>Type <code>firebase.cmd login</code>, or allow scripts (Chapter 5).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">A4</span><span>dart : The term 'dart' is not recognized as the name of a cmdlet, function, script file, or operable program.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>dart pub global activate flutterfire_cli</code></span><span class="l y">Why</span><span>Dart comes inside Flutter, at <code>C:\src\flutter\bin</code>. That folder is not in PATH.</span><span class="l f">Fix</span><span>Add <code>C:\src\flutter\bin</code> to PATH (Chapter 4), close VS Code completely, open a new terminal, check <code>dart --version</code>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">A5</span><span>flutter : The term 'flutter' is not recognized as the name of a cmdlet, function, script file, or operable program.</span></div>
+  <div class="body"><span class="l w">When</span><span>Any <code>flutter</code> command.</span><span class="l y">Why</span><span>Flutter is not installed, or <code>C:\src\flutter\bin</code> is not in PATH.</span><span class="l f">Fix</span><span>Check that <code>C:\src\flutter\bin\flutter.bat</code> exists (3.2), then add the folder to PATH (Chapter 4).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">A6</span><span>flutterfire : The term 'flutterfire' is not recognized as the name of a cmdlet, function, script file, or operable program.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutterfire --version</code>, <code>flutterfire configure</code></span><span class="l y">Why</span><span>Not installed yet, or its folder <code>%LOCALAPPDATA%\Pub\Cache\bin</code> is not in PATH.</span><span class="l f">Fix</span><span>Run <code>dart pub global activate flutterfire_cli</code> (3.6), add <code>%LOCALAPPDATA%\Pub\Cache\bin</code> to PATH, open a new terminal.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id" style="background:var(--amber)">A7</span><span style="color:#F5C451">Warning: Pub installs executables into C:\Users\student\AppData\Local\Pub\Cache\bin, which is not on your path.</span></div>
+  <div class="body"><span class="l w">When</span><span>After <code>dart pub global activate flutterfire_cli</code>.</span><span class="l y">Why</span><span>FlutterFire was installed, but Windows will not find it yet.</span><span class="l f">Fix</span><span>Add that exact folder to PATH (Chapter 4). If you skip this, you get A6.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">A8</span><span>Error: Unable to find git in your PATH.</span></div>
+  <div class="body"><span class="l w">When</span><span>Any <code>flutter</code> command, often the first one.</span><span class="l y">Why</span><span>Git is not installed. Flutter needs it.</span><span class="l f">Fix</span><span>Install Git (3.1), open a new terminal.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">A9</span><span>fatal: detected dubious ownership in repository at 'C:/src/flutter'</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter --version</code> or <code>flutter doctor</code>.</span><span class="l y">Why</span><span>Flutter was unzipped by another Windows account (often an administrator).</span><span class="l f">Fix</span><span><div class="term"><pre><span class="p">C:\Users\student&gt;</span> <b>git config --global --add safe.directory C:/src/flutter</b></pre></div></span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">A10</span><span>winget : The term 'winget' is not recognized …</span></div>
+  <div class="body"><span class="l w">When</span><span><code>winget install …</code></span><span class="l y">Why</span><span>Older Windows, or App Installer is missing.</span><span class="l f">Fix</span><span>Use the website installer instead (git-scm.com, nodejs.org), or install <b>App Installer</b> from the Microsoft Store.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">A11</span><span>code : The term 'code' is not recognized …</span></div>
+  <div class="body"><span class="l w">When</span><span><code>code .</code></span><span class="l y">Why</span><span>VS Code was installed without <b>Add to PATH</b>.</span><span class="l f">Fix</span><span>Open VS Code yourself and use <b>File › Open Folder</b>. Or reinstall VS Code with <b>Add to PATH</b> ticked.</span></div></div>
+
+  <div class="grp"><b>B · Creating the Flutter project</b><span>flutter create</span></div>
+
+  <div class="err"><div class="msg"><span class="id">B1</span><span>"campus-hub" is not a valid Dart package name.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter create campus-hub</code></span><span class="l y">Why</span><span>Project names allow only lowercase letters, numbers and underscores.</span><span class="l f">Fix</span><span><code>flutter create campus_hub</code> or <code>flutter create campushub</code> (name rules in Chapter 6).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">B2</span><span>Access to the path 'C:\Program Files\…' is denied.</span></div>
+  <div class="body"><span class="l w">When</span><span>Creating a project, or Flutter updating itself.</span><span class="l y">Why</span><span>The folder needs admin rights.</span><span class="l f">Fix</span><span>Keep Flutter in <code>C:\src\flutter</code> and projects in <code>C:\projects</code>, folders you own.</span></div></div>
+
+  <div class="grp"><b>C · Firebase sign-in</b><span>firebase login and your Google account</span></div>
+
+  <div class="err"><div class="msg"><span class="id">C1</span><span>Error: Failed to authenticate, have you run firebase login?</span></div>
+  <div class="body"><span class="l w">When</span><span><code>firebase projects:list</code>, or inside <code>flutterfire configure</code>.</span><span class="l y">Why</span><span>The Firebase CLI is not signed in, or the sign-in expired.</span><span class="l f">Fix</span><span><code>firebase.cmd login</code>, finish in the browser, wait for <b>Success! Logged in as …</b>. Check with <code>firebase.cmd login:list</code>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">C2</span><span>No authorized accounts, run "firebase login"</span></div>
+  <div class="body"><span class="l w">When</span><span><code>firebase login:list</code></span><span class="l y">Why</span><span>Nobody is signed in on this computer.</span><span class="l f">Fix</span><span>Same as C1.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">C3</span><span>Waiting for authentication...      (and nothing happens)</span></div>
+  <div class="body"><span class="l w">When</span><span><code>firebase login</code></span><span class="l y">Why</span><span>The browser did not open, or it cannot send the answer back to the terminal.</span><span class="l f">Fix</span><span>Press Ctrl + C, then run <code>firebase.cmd login --no-localhost</code>. Open the link, sign in, copy the code and paste it into the terminal.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">C4</span><span>Error: Invalid project selection, please verify project campushub-xxxxx exists and you have access.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutterfire configure --project=…</code></span><span class="l y">Why</span><span>A typo in the project ID, the <b>project name</b> was used instead of the ID, or you are signed in with another Google account.</span><span class="l f">Fix</span><span>Copy the ID from <b>Project settings</b>. Check the account with <code>firebase.cmd login:list</code>. Wrong account: <code>firebase.cmd logout</code>, then <code>firebase.cmd login</code>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">C5</span><span>Your project is not in the list of firebase projects:list</span></div>
+  <div class="body"><span class="l w">When</span><span><code>firebase.cmd projects:list</code> shows other projects, or none.</span><span class="l y">Why</span><span>The terminal is signed in with a different Google account than the console.</span><span class="l f">Fix</span><span><code>firebase.cmd logout</code>, then <code>firebase.cmd login</code> with the account that owns the project. On a shared lab PC, always log out at the end of class.</span></div></div>
+
+  <div class="grp"><b>D · flutterfire configure and packages</b><span>in the project folder</span></div>
+
+  <div class="err"><div class="msg"><span class="id">D1</span><span>The current directory does not appear to be a Flutter application project.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutterfire configure</code></span><span class="l y">Why</span><span>The terminal is not in the project folder.</span><span class="l f">Fix</span><span><code>cd C:\projects\campushub</code>, check <code>dir</code> shows <b>pubspec.yaml</b>, run it again (Chapter 2).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">D2</span><span>FirebaseCommandException: An error occured on the Firebase CLI when attempting to run a command.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutterfire configure</code></span><span class="l y">Why</span><span>FlutterFire calls the Firebase CLI, and the CLI failed: not installed, not signed in, or no internet. The lines under the message say which.</span><span class="l f">Fix</span><span>Make <code>firebase.cmd projects:list</code> work first (3.5, C1). Then run configure again.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">D3</span><span>Expected to find project root in current working directory.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter pub add …</code> or <code>flutter pub get</code></span><span class="l y">Why</span><span>Wrong folder: there is no pubspec.yaml here.</span><span class="l f">Fix</span><span><code>cd</code> into your project (Chapter 2).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">D4</span><span>Because campushub depends on firebase_core ^4.x.x which requires SDK version &gt;=3.x.x, version solving failed.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter pub add firebase_core …</code></span><span class="l y">Why</span><span>Your Flutter is older than the Firebase packages need.</span><span class="l f">Fix</span><span><code>flutter upgrade</code>, then <code>flutter pub add …</code> again.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">D5</span><span>Red lines under every Firebase import in VS Code, but the terminal said "Changed … dependencies!"</span></div>
+  <div class="body"><span class="l w">When</span><span>Right after adding packages.</span><span class="l y">Why</span><span>VS Code has not reloaded the packages yet.</span><span class="l f">Fix</span><span><code>flutter pub get</code>. Still red: Ctrl + Shift + P › <b>Developer: Reload Window</b>.</span></div></div>
+
+  <div class="grp"><b>E · main.dart and the code</b><span>flutter analyze and the red lines in VS Code</span></div>
+
+  <div class="err"><div class="msg"><span class="id">E1</span><span>Target of URI doesn't exist: 'package:firebase_core/firebase_core.dart'.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter analyze</code>, or red line on the import.</span><span class="l y">Why</span><span>The package was never added.</span><span class="l f">Fix</span><span><code>flutter pub add firebase_core</code> in the project folder (Chapter 10).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">E2</span><span>Target of URI doesn't exist: 'firebase_options.dart'.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter analyze</code></span><span class="l y">Why</span><span><code>flutterfire configure</code> was not run <b>in this project</b>, so <code>lib/firebase_options.dart</code> does not exist.</span><span class="l f">Fix</span><span>Run Chapter 9 in the project folder. Check that the file appears in <code>lib/</code>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">E3</span><span>Undefined name 'Firebase'.     /     Undefined name 'DefaultFirebaseOptions'.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter analyze</code></span><span class="l y">Why</span><span>The import line for it is missing at the top of main.dart.</span><span class="l f">Fix</span><span>Add <code>import 'package:firebase_core/firebase_core.dart';</code> (for Firebase) and <code>import 'firebase_options.dart';</code> (for DefaultFirebaseOptions).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">E4</span><span>The await expression can only be used in an async function.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter analyze</code></span><span class="l y">Why</span><span><code>main</code> is still <code>void main()</code>.</span><span class="l f">Fix</span><span>Change it to <code>Future&lt;void&gt; main() async {</code> (Chapter 11).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">E5</span><span>The name 'MyApp' isn't a class.     /     Undefined name 'CampusHubApp'.</span></div>
+  <div class="body"><span class="l w">When</span><span>After copying main.dart from the slides or this book.</span><span class="l y">Why</span><span>The class name in <code>runApp(…)</code> is not the name of <b>your</b> app class.</span><span class="l f">Fix</span><span>Write your own class name in <code>runApp(const YourApp())</code>, and import its file if it is not in main.dart.</span></div></div>
+
+  <div class="grp"><b>F · Running the app</b><span>flutter run</span></div>
+
+  <div class="err"><div class="msg"><span class="id">F1</span><span>Error: No pubspec.yaml file found. This command should be run from the root of your Flutter project.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter run</code></span><span class="l y">Why</span><span>Wrong folder.</span><span class="l f">Fix</span><span><code>cd</code> into your project (Chapter 2).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">F2</span><span>No supported devices connected.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter run</code></span><span class="l y">Why</span><span>No phone, no emulator running, and no device chosen.</span><span class="l f">Fix</span><span><code>flutter run -d chrome</code>, or start an emulator in Android Studio first. List devices with <code>flutter devices</code>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">F3</span><span>Unable to locate Android SDK.</span></div>
+  <div class="body"><span class="l w">When</span><span><code>flutter doctor</code>, or running on Android.</span><span class="l y">Why</span><span>Android Studio is not installed.</span><span class="l f">Fix</span><span>For now, run in Chrome. Later install Android Studio and run <code>flutter doctor --android-licenses</code>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">F4</span><span>[core/no-app] No Firebase App '[DEFAULT]' has been created - call Firebase.initializeApp()</span></div>
+  <div class="body"><span class="l w">When</span><span>The app starts, then shows a red screen.</span><span class="l y">Why</span><span>Firebase was used before it started: <code>await</code> is missing, or <code>initializeApp</code> comes after <code>runApp</code>.</span><span class="l f">Fix</span><span>Make main.dart exactly like Chapter 11: <code>await Firebase.initializeApp(…)</code> <b>before</b> <code>runApp(…)</code>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">F5</span><span>Binding has not yet been initialized.</span></div>
+  <div class="body"><span class="l w">When</span><span>The app starts.</span><span class="l y">Why</span><span><code>WidgetsFlutterBinding.ensureInitialized();</code> is missing.</span><span class="l f">Fix</span><span>Add it as the first line inside <code>main()</code>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">F6</span><span>FirebaseOptions cannot be null when creating the default app.</span></div>
+  <div class="body"><span class="l w">When</span><span>Running on <b>web</b>.</span><span class="l y">Why</span><span><code>initializeApp()</code> was called without <code>options:</code>, or web was not chosen in configure.</span><span class="l f">Fix</span><span>Use <code>options: DefaultFirebaseOptions.currentPlatform</code> and run configure with <code>--platforms=android,web</code>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">F7</span><span>Chrome still shows the old app after a change.</span></div>
+  <div class="body"><span class="l w">When</span><span>Web, after editing code.</span><span class="l y">Why</span><span>Chrome shows a saved copy.</span><span class="l f">Fix</span><span>Press <b>R</b> in the terminal, or <b>Ctrl + Shift + R</b> in Chrome.</span></div></div>
+
+  <div class="grp"><b>G · Firebase answers at run time</b><span>the app runs, but Firebase says no</span></div>
+
+  <div class="err"><div class="msg"><span class="id">G1</span><span>[firebase_auth/operation-not-allowed] The given sign-in provider is disabled for this Firebase project.</span></div>
+  <div class="body"><span class="l w">When</span><span>Log in or sign up.</span><span class="l y">Why</span><span>Email/Password is not enabled.</span><span class="l f">Fix</span><span>Console › Authentication › Sign-in method › Email/Password › Enable › Save (Chapter 8).</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id" style="background:var(--ok)">G2</span><span>[firebase_auth/invalid-credential] The supplied auth credential is incorrect, malformed or has expired.</span></div>
+  <div class="body"><span class="l w">When</span><span>Log in with a wrong password, or an email that has no account.</span><span class="l y">Why</span><span>This is Firebase answering. <b>Your app is connected.</b></span><span class="l f">Fix</span><span>Nothing to fix. To log in for real, add the user in <b>Authentication › Users › Add user</b> and type the right password.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">G3</span><span>[firebase_auth/network-request-failed] A network error (such as timeout, interrupted connection or unreachable host) has occurred.</span></div>
+  <div class="body"><span class="l w">When</span><span>Any Firebase call.</span><span class="l y">Why</span><span>No internet, or the emulator has no internet.</span><span class="l f">Fix</span><span>Check the connection. On an emulator, turn Wi-Fi off and on in its settings.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">G4</span><span>[cloud_firestore/permission-denied] The caller does not have permission to execute the specified operation.</span></div>
+  <div class="body"><span class="l w">When</span><span>Reading or writing Firestore.</span><span class="l y">Why</span><span>Production mode refuses everything until your <b>Security Rules</b> allow it, or the user is not signed in.</span><span class="l f">Fix</span><span>Sign the user in first. Then publish rules that allow the action (Firestore › Rules › Publish). Never switch to test mode.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">G5</span><span>[cloud_firestore/failed-precondition] The query requires an index. You can create it here: https://console.firebase.google.com/…</span></div>
+  <div class="body"><span class="l w">When</span><span>A list that filters <b>and</b> sorts, for example tasks of one class ordered by date.</span><span class="l y">Why</span><span>Firestore needs a composite index for that query.</span><span class="l f">Fix</span><span>Open the link from the message, click <b>Create index</b>, wait a few minutes until it is <b>Enabled</b>.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">G6</span><span>[firebase_auth/email-already-in-use] The email address is already in use by another account.</span></div>
+  <div class="body"><span class="l w">When</span><span>Sign up.</span><span class="l y">Why</span><span>That email already has an account.</span><span class="l f">Fix</span><span>Log in instead, or delete the user in <b>Authentication › Users</b> while testing.</span></div></div>
+
+  <div class="err"><div class="msg"><span class="id">G7</span><span>[firebase_auth/weak-password] Password should be at least 6 characters</span></div>
+  <div class="body"><span class="l w">When</span><span>Sign up, or Add user in the console.</span><span class="l y">Why</span><span>Firebase needs at least 6 characters.</span><span class="l f">Fix</span><span>Use a longer password. Check the length in your form before sending it.</span></div></div>
+</section>
+
+<section class="chapter" id="c14">
+  <div class="ch-head"><div class="num">Chapter 14</div><h2>Your error is not in the list: the rescue routine</h2>
+    <p>Do these in order. Most problems are gone by step 4.</p></div>
+  <ol class="steps">
+    <li><b>Read the last red line.</b> Copy it exactly. The first lines are often only the path to the problem.</li>
+    <li><b>Check the folder.</b> Is the prompt your project folder? Does <code>dir</code> show pubspec.yaml?</li>
+    <li><b>Open a new terminal.</b> Close every terminal and VS Code after any install or PATH change.</li>
+    <li><b>Clean and fetch again:</b>
+      <div class="term"><pre><span class="p">C:\projects\campushub&gt;</span> <b>flutter clean</b>
+<span class="p">C:\projects\campushub&gt;</span> <b>flutter pub get</b>
+<span class="p">C:\projects\campushub&gt;</span> <b>flutter run -d chrome</b></pre></div></li>
+    <li><b>Ask the doctor:</b> <code>flutter doctor -v</code> shows every problem with Flutter and the tools.</li>
+    <li><b>Check Firebase from the terminal:</b> <code>firebase.cmd login:list</code> (right account?) and <code>firebase.cmd projects:list</code> (is your project there?).</li>
+    <li><b>Run configure again</b> in the project folder. It is safe to repeat.</li>
+    <li><b>Search the exact message</b> in quotes, or show your teacher: the command you typed, the full red output, and your project ID.</li>
+  </ol>
+  <div class="box tip"><span class="bk">When you ask for help, bring three things</span><p>1. The exact command you typed. 2. The whole red output (a screenshot is fine). 3. The output of <code>flutter doctor</code>.</p></div>
+</section>
+
+<!-- ============================== APPENDIX ============================== -->
+<section class="chapter" id="apA">
+  <div class="ch-head"><div class="num">Appendix A</div><h2>Command cheat sheet</h2></div>
+  <table>
+    <tr><th style="width:74mm">Command</th><th style="width:26mm">Where</th><th>What it does</th></tr>
+    <tr><td><code>git --version</code></td><td>Any</td><td>Checks Git</td></tr>
+    <tr><td><code>flutter --version</code> · <code>dart --version</code></td><td>Any</td><td>Checks Flutter and Dart</td></tr>
+    <tr><td><code>flutter doctor</code> · <code>flutter doctor -v</code></td><td>Any</td><td>Full health check (with details)</td></tr>
+    <tr><td><code>node --version</code> · <code>npm.cmd --version</code></td><td>Any</td><td>Checks Node.js and npm</td></tr>
+    <tr><td><code>npm.cmd install -g firebase-tools</code></td><td>Any</td><td>Installs the Firebase CLI</td></tr>
+    <tr><td><code>firebase.cmd login</code></td><td>Any</td><td>Signs in to Firebase</td></tr>
+    <tr><td><code>firebase.cmd login:list</code></td><td>Any</td><td>Shows which Google account is signed in</td></tr>
+    <tr><td><code>firebase.cmd projects:list</code></td><td>Any</td><td>Lists your Firebase projects and their IDs</td></tr>
+    <tr><td><code>firebase.cmd logout</code></td><td>Any</td><td>Signs out (do it on shared computers)</td></tr>
+    <tr><td><code>dart pub global activate flutterfire_cli</code></td><td>Any</td><td>Installs or updates the FlutterFire CLI</td></tr>
+    <tr><td><code>where.exe flutter</code></td><td>Any</td><td>Shows the folder a command comes from</td></tr>
+    <tr><td><code>flutter create --org edu.eau campushub</code></td><td>Any</td><td>Creates a new Flutter project</td></tr>
+    <tr><td><code>cd C:\projects\campushub</code> · <code>dir</code></td><td>Any</td><td>Go into the project, list its files</td></tr>
+    <tr><td><code>flutterfire configure --project=ID --platforms=android,web</code></td><td>Project</td><td>Connects the project, registers the apps, writes firebase_options.dart</td></tr>
+    <tr><td><code>flutter pub add firebase_core firebase_auth cloud_firestore</code></td><td>Project</td><td>Adds the Firebase packages</td></tr>
+    <tr><td><code>flutter pub get</code></td><td>Project</td><td>Downloads the packages in pubspec.yaml</td></tr>
+    <tr><td><code>flutter analyze</code></td><td>Project</td><td>Finds mistakes without running</td></tr>
+    <tr><td><code>flutter devices</code></td><td>Any</td><td>Lists where the app can run</td></tr>
+    <tr><td><code>flutter run -d chrome</code></td><td>Project</td><td>Runs the app in Chrome (r, R, q while running)</td></tr>
+    <tr><td><code>flutter clean</code></td><td>Project</td><td>Deletes old build files</td></tr>
+    <tr><td><code>flutter upgrade</code></td><td>Any</td><td>Updates Flutter</td></tr>
+  </table>
+</section>
+
+<section class="chapter" id="apB">
+  <div class="ch-head"><div class="num">Appendix B</div><h2>My project card</h2><p>Fill it in once. Every command in this book uses these values.</p></div>
+  <div class="card">
+    <div class="row"><div>Flutter project name<span>pubspec.yaml › name:</span></div><div></div></div>
+    <div class="row"><div>Project folder<span>for example C:\projects\campushub</span></div><div></div></div>
+    <div class="row"><div>Firebase project name<span>top of the console</span></div><div></div></div>
+    <div class="row"><div>Firebase project ID<span>Project settings › General</span></div><div></div></div>
+    <div class="row"><div>Android package<span>android/app/build.gradle.kts › applicationId</span></div><div></div></div>
+    <div class="row"><div>Google account used<span>firebase.cmd login:list</span></div><div></div></div>
+    <div class="row"><div>Firestore location<span>cannot change later</span></div><div></div></div>
+    <div class="row"><div>Test user 1 (email)<span>Authentication › Users</span></div><div></div></div>
+    <div class="row"><div>Test user 2 (email)<span>Authentication › Users</span></div><div></div></div>
+  </div>
+  <div class="box bad"><span class="bk">Do not write passwords here</span><p>Keep test passwords in your head or a password manager, not on paper you share.</p></div>
+  <div class="term"><div class="bar"><i></i><i></i><i></i><span>My connect command, filled in</span></div><pre><span class="p">C:\projects\________________&gt;</span> <b>flutterfire configure --project=____________________ --platforms=android,web</b></pre></div>
+</section>
+
+<section class="chapter" id="apC">
+  <div class="ch-head"><div class="num">Appendix C</div><h2>Setup checklist</h2><p>Tick each box when its check is green.</p></div>
+  <h3>Part A · Computer</h3>
+  <ul class="check">
+    <li><code>git --version</code> answers</li><li><code>flutter --version</code> answers</li>
+    <li><code>dart --version</code> answers</li><li><code>flutter doctor</code>: Flutter and Chrome are [√]</li>
+    <li>VS Code has the Flutter extension</li><li><code>node --version</code> is v20 or newer</li>
+    <li><code>npm.cmd --version</code> answers</li><li><code>firebase.cmd --version</code> answers</li>
+    <li><code>firebase.cmd login:list</code> shows my account</li><li><code>flutterfire --version</code> answers</li>
+  </ul>
+  <h3>Part B · Project</h3>
+  <ul class="check">
+    <li>Flutter project created, runs in Chrome</li><li>Firebase project created</li>
+    <li>Project ID written on my card</li><li>Email/Password is Enabled</li>
+    <li>Two test users added</li><li>Firestore created in production mode</li>
+    <li><code>flutterfire configure</code>: generated successfully</li><li>lib/firebase_options.dart exists</li>
+    <li>Console lists my Android and Web apps</li><li>Three packages in pubspec.yaml</li>
+    <li>main.dart starts Firebase before runApp</li><li><code>flutter analyze</code>: No issues found!</li>
+    <li>App runs with no Firebase error</li><li>Wrong password shows Firebase's message</li>
+  </ul>
+</section>
+
+<section class="chapter" id="apD">
+  <div class="ch-head"><div class="num">Appendix D</div><h2>Notes</h2><p>Errors I met, and how I fixed them.</p></div>
+  <div class="lines"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</section>
+
+</body>
+</html>
