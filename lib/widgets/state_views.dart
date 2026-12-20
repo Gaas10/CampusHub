@@ -46,7 +46,7 @@ class ErrorView extends StatelessWidget {
               Icon(Icons.cloud_off_rounded, size: 40, color: colors.error),
               const SizedBox(height: AppSpacing.m),
               Text(
-                _messageFor(error),
+                friendlyErrorMessage(error),
                 textAlign: TextAlign.center,
                 style: textTheme.titleMedium,
               ),
@@ -72,28 +72,30 @@ class ErrorView extends StatelessWidget {
       ),
     );
   }
+}
 
-  static String _messageFor(Object? error) {
-    if (error is UnimplementedError) {
-      // A Part B repository method that is not written yet.
-      return error.message ?? 'This part is not built yet.';
-    }
-    if (error is FirebaseException) {
-      return switch (error.code) {
-        'permission-denied' =>
-          'You do not have permission to see this. Check your role in the '
-              'users collection and that the Firestore rules are published.',
-        'unavailable' =>
-          'Cannot reach the database. Check your internet connection.',
-        'failed-precondition' =>
-          'Firestore needs an index for this list. Open the link below or in '
-              'the debug console, create the index, wait a few minutes, then '
-              'try again.',
-        _ => 'Something went wrong (${error.code}).',
-      };
-    }
-    return 'Something went wrong. Please try again.';
+/// Turns an error into a sentence a student can act on.
+/// ErrorView uses it for lists; forms use it in their SnackBars.
+String friendlyErrorMessage(Object? error) {
+  if (error is UnimplementedError) {
+    // A Part B repository method that is not written yet.
+    return error.message ?? 'This part is not built yet.';
   }
+  if (error is FirebaseException) {
+    return switch (error.code) {
+      'permission-denied' =>
+        'You do not have permission for this. Check your role in the users '
+            'collection and that the Firestore rules are published.',
+      'unavailable' =>
+        'Cannot reach the database. Check your internet connection.',
+      'failed-precondition' =>
+        'Firestore needs an index for this list. Open the link below or in '
+            'the debug console, create the index, wait a few minutes, then '
+            'try again.',
+      _ => 'Something went wrong (${error.code}).',
+    };
+  }
+  return 'Something went wrong. Please try again.';
 }
 
 /// Shown when a list has no items yet, with a hint about what to do.

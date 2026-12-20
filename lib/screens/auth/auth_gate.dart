@@ -62,6 +62,12 @@ class _AuthGateState extends State<AuthGate> {
         if (user == null) {
           // Signed out: forget the old profile, so the next login reads again.
           _profileUid = null;
+          // Close any screen still open on top of the gate (for example a
+          // form), so Login is what the user sees. Profile does this too;
+          // this also covers a sign-out that starts anywhere else.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+          });
           return const LoginScreen();
         }
 
