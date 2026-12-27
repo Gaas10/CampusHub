@@ -46,7 +46,10 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   void _retry() {
-    setState(() => _profile = _userRepository.getUser(_profileUid!));
+    // Braces, not =>: setState() refuses a function that returns a Future.
+    setState(() {
+      _profile = _userRepository.getUser(_profileUid!);
+    });
   }
 
   @override

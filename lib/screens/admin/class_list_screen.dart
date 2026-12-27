@@ -8,11 +8,11 @@ import '../../theme/app_theme.dart';
 import '../../widgets/state_views.dart';
 import 'class_form_screen.dart';
 
-/// PART A — the list of classes, with each class's semester and faculty.
+/// The list of classes, with each class's semester and faculty.
 ///
 /// A class stores only facultyId. To show the faculty's *name*, this screen
 /// also listens to the faculties and builds a map  id → name.
-/// Use the same idea for courses (class name, lecturer name).
+/// The course list does the same for class and lecturer names.
 class ClassListScreen extends StatefulWidget {
   const ClassListScreen({super.key});
 

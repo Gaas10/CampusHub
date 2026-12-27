@@ -77,17 +77,14 @@ class ErrorView extends StatelessWidget {
 /// Turns an error into a sentence a student can act on.
 /// ErrorView uses it for lists; forms use it in their SnackBars.
 String friendlyErrorMessage(Object? error) {
-  if (error is UnimplementedError) {
-    // A Part B repository method that is not written yet.
-    return error.message ?? 'This part is not built yet.';
-  }
   if (error is FirebaseException) {
     return switch (error.code) {
       'permission-denied' =>
         'You do not have permission for this. Check your role in the users '
             'collection and that the Firestore rules are published.',
       'unavailable' =>
-        'Cannot reach the database. Check your internet connection.',
+        'Cannot reach the database. Check your internet connection, then '
+            'try again.',
       'failed-precondition' =>
         'Firestore needs an index for this list. Open the link below or in '
             'the debug console, create the index, wait a few minutes, then '

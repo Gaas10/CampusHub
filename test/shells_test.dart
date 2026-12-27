@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:campushub/models/user_model.dart';
 import 'package:campushub/screens/admin/admin_shell.dart';
 import 'package:campushub/screens/admin/course_list_screen.dart';
@@ -7,10 +9,11 @@ import 'package:campushub/screens/student/student_shell.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Every tab of every shell must open its screen. Firebase is a mock with no
-// database behind it, so the lists stay empty here. The repository
+// database behind it, so every read fails here. The repository
 // tests check the data.
 
 UserModel userWithRole(UserRole role) {
@@ -28,6 +31,13 @@ Future<void> pumpShell(
   Widget shell, {
   double width = 400,
 }) async {
+  // Answer every Firestore message with nothing, so each read fails at once.
+  final messenger = tester.binding.defaultBinaryMessenger;
+  messenger.allMessagesHandler = (channel, handler, message) =>
+      channel.contains('cloud_firestore')
+      ? Future.value()
+      : handler?.call(message) ?? messenger.delegate.send(channel, message);
+  addTearDown(() => messenger.allMessagesHandler = null);
   tester.view.physicalSize = Size(width, 900);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -124,6 +134,24 @@ void main() {
       await openTab(tester, tab);
       expect(find.text(tab), findsNWidgets(2)); // title and tab
     }
+  });
+
+  testWidgets('Profile: Try again loads the class again', (tester) async {
+    await pumpShell(tester, StudentShell(user: userWithRole(UserRole.student)));
+    await openTab(tester, 'Profile');
+    expect(find.text('Could not load your class.'), findsOneWidget);
+
+    // This time Firestore does not answer, so the screen must be loading.
+    tester.binding.defaultBinaryMessenger.allMessagesHandler = (
+      channel,
+      handler,
+      message,
+    ) => Completer<ByteData?>().future;
+    await tester.ensureVisible(find.text('Try again'));
+    await tester.tap(find.text('Try again'));
+    expect(tester.takeException(), isNull);
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
   });
 
   testWidgets('At 600 px and wider the shells use a NavigationRail', (

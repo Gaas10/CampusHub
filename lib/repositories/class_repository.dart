@@ -4,8 +4,6 @@ import '../models/class_model.dart';
 import 'in_use_exception.dart';
 
 /// Reads and writes the classes collection.
-///
-/// PART A: a finished repository with full CRUD, like FacultyRepository.
 class ClassRepository {
   ClassRepository({FirebaseFirestore? firestore})
     : _db = firestore ?? FirebaseFirestore.instance;

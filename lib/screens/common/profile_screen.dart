@@ -49,6 +49,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return _StudentInfo(schoolClass: schoolClass, faculty: faculty);
   }
 
+  void _retry() {
+    // Braces, not =>: setState() refuses a function that returns a Future.
+    setState(() {
+      _studentInfo = _loadStudentInfo();
+    });
+  }
+
   Future<void> _logOut() async {
     await AuthRepository().signOut();
     if (!mounted) return;
@@ -124,11 +131,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 if (_studentInfo != null) ...[
                   const SizedBox(height: AppSpacing.m),
-                  _StudentCard(
-                    info: _studentInfo!,
-                    onRetry: () =>
-                        setState(() => _studentInfo = _loadStudentInfo()),
-                  ),
+                  _StudentCard(info: _studentInfo!, onRetry: _retry),
                 ],
                 const SizedBox(height: AppSpacing.l),
                 OutlinedButton.icon(

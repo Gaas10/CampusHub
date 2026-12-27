@@ -6,7 +6,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/state_views.dart';
 import 'faculty_form_screen.dart';
 
-/// PART A — the list of faculties: live, A → Z. Tap a faculty to edit it,
+/// The list of faculties: live, A → Z. Tap a faculty to edit it,
 /// tap + to add one.
 ///
 /// This is the pattern every list in CampusHub follows:

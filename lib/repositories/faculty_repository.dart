@@ -5,8 +5,8 @@ import 'in_use_exception.dart';
 
 /// Reads and writes the faculties collection.
 ///
-/// PART A: this is the finished example of a repository with full CRUD.
-/// Copy its shape for the Part B repositories.
+/// The simplest repository with full CRUD: watch, get, add, update, delete.
+/// The other repositories have the same shape.
 class FacultyRepository {
   FacultyRepository({FirebaseFirestore? firestore})
     : _db = firestore ?? FirebaseFirestore.instance;

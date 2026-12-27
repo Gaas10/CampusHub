@@ -10,7 +10,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 
-/// PART A — add and edit a class: name, semester and faculty.
+/// Add and edit a class: name, semester and faculty.
 ///
 /// The faculty is chosen from a drop-down filled live from the faculties
 /// collection, and the class saves only the faculty's ID (facultyId).

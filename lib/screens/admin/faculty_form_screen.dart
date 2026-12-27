@@ -7,7 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/state_views.dart';
 
-/// PART A — add and edit a faculty in one screen.
+/// Add and edit a faculty in one screen.
 ///
 /// FacultyFormScreen()                  → add a new faculty
 /// FacultyFormScreen(faculty: faculty)  → edit it; the bin icon deletes it
