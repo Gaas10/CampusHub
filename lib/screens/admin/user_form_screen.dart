@@ -11,7 +11,7 @@
 //      university ID, full name, email, and a role drop-down from UserRole.values.
 //   3. When the role is student, also show a class drop-down from
 //      ClassRepository().watchClasses().
-//   4. Save: UserRepository().saveUser(...). It uses the UID as the document ID,
+//   4. Save: UserRepository().addUser(...) or updateUser(...). It uses the UID as the document ID,
 //      so the AuthGate finds the profile. For a student also call
 //      StudentRepository().saveStudent(StudentModel(id: uid, classId: ...)).
 //      Show a SnackBar and pop.

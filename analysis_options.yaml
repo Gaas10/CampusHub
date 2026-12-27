@@ -15,6 +15,11 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+  errors:
+    # Flutter 3.47+ suggests package:material_ui instead of
+    # package:flutter/material.dart. The course teaches the flutter/material
+    # import, so this one message is turned off for now.
+    deprecated_member_use: ignore
 
 linter:
   # The lint rules applied to this project can be customized in the

@@ -20,4 +20,26 @@ class StudentRepository {
     if (data == null) return null;
     return StudentModel.fromFirestore(doc.id, data);
   }
+
+  /// All students of one class, live (for example to count them).
+  Stream<List<StudentModel>> watchStudentsOfClass(String classId) {
+    return _students
+        .where('classId', isEqualTo: classId)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => StudentModel.fromFirestore(doc.id, doc.data()))
+              .toList(),
+        );
+  }
+
+  /// Creates or replaces the student record. The document ID is the
+  /// student's UID, so set() works for both add and update.
+  Future<void> saveStudent(StudentModel student) async {
+    await _students.doc(student.id).set(student.toMap());
+  }
+
+  Future<void> deleteStudent(String uid) async {
+    await _students.doc(uid).delete();
+  }
 }
