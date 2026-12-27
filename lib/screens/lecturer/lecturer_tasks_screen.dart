@@ -1,24 +1,17 @@
-// lib/screens/lecturer/lecturer_tasks_screen.dart
-// PART B · TASK 3 (your task) — All my tasks
-//
-// What this screen must do:
-//   1. Add a method to TaskRepository: watchTasksCreatedBy(uid), with
-//      where('createdBy', isEqualTo: uid).orderBy('dueAt'). The index for it is
-//      already in firestore.indexes.json.
-//   2. Listen to it with widget.user.id. Next task first.
-//   3. Show loading, error (Try again), empty and data states.
-//   4. Each row: type chip, title, due label (formatRelativeDay).
-//   5. Tap a row: read the course with CourseRepository().getCourse(task.courseId),
-//      then open TaskFormScreen(course: course, task: task).
-//
-// Example to follow: lib/screens/admin/faculty_list_screen.dart (Part A)
-
 import 'package:flutter/material.dart';
 
+import '../../models/course_model.dart';
+import '../../models/task_model.dart';
 import '../../models/user_model.dart';
-import '../../theme/app_theme.dart';
-import '../../widgets/todo_view.dart';
+import '../../repositories/course_repository.dart';
+import '../../repositories/task_repository.dart';
+import '../../widgets/card_list.dart';
+import '../../widgets/state_views.dart';
+import '../../widgets/tab_page.dart';
+import '../../widgets/task_card.dart';
+import 'task_form_screen.dart';
 
+/// The Tasks tab: every task this lecturer created, in all courses.
 class LecturerTasksScreen extends StatefulWidget {
   const LecturerTasksScreen({super.key, required this.user});
 
@@ -29,36 +22,75 @@ class LecturerTasksScreen extends StatefulWidget {
 }
 
 class _LecturerTasksScreenState extends State<LecturerTasksScreen> {
-  // Your streams, controllers and other state go here.
+  late Stream<List<TaskModel>> _tasks;
+  late Stream<List<CourseModel>> _courses;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  void _listen() {
+    _tasks = TaskRepository().watchTasksByLecturer(widget.user.id);
+    // All courses, not only mine: a task stays in this list even after its
+    // course moved to another lecturer.
+    _courses = CourseRepository().watchCourses();
+  }
+
+  void _retry() => setState(_listen);
+
+  void _openForm(CourseModel course, TaskModel task) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TaskFormScreen(course: course, task: task),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.m,
-                AppSpacing.l,
-                AppSpacing.m,
-                0,
-              ),
-              child: Text(
-                'Tasks',
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
-            ),
-            const Expanded(
-              child: TodoView(
-                task: 3,
-                screen: 'All my tasks',
-                file: 'lib/screens/lecturer/lecturer_tasks_screen.dart',
-                example: 'lib/screens/admin/faculty_list_screen.dart',
-              ),
-            ),
-          ],
+    return TabPage(
+      title: 'All my tasks',
+      child: StreamBuilder<List<CourseModel>>(
+        stream: _courses,
+        builder: (context, courseSnapshot) => StreamBuilder<List<TaskModel>>(
+          stream: _tasks,
+          builder: (context, taskSnapshot) {
+            final error = courseSnapshot.error ?? taskSnapshot.error;
+            if (error != null) return ErrorView(error: error, onRetry: _retry);
+            if (!courseSnapshot.hasData || !taskSnapshot.hasData) {
+              return const LoadingView();
+            }
+            if (taskSnapshot.data!.isEmpty) {
+              return const EmptyView(
+                icon: Icons.assignment_outlined,
+                title: 'No tasks yet',
+                message: 'Open a course in My Courses and tap + to add one.',
+              );
+            }
+
+            // Next task first; the overdue ones come after, latest first.
+            final coming = taskSnapshot.data!.where((t) => !t.isOverdue);
+            final overdue = taskSnapshot.data!.where((t) => t.isOverdue);
+            final tasks = [...coming, ...overdue.toList().reversed];
+            final courses = {for (final c in courseSnapshot.data!) c.id: c};
+
+            return CardList(
+              itemCount: tasks.length,
+              itemBuilder: (context, index) {
+                final task = tasks[index];
+                final course = courses[task.courseId];
+                return TaskCard(
+                  task: task,
+                  courseCode: course?.code ?? 'Unknown course',
+                  onTap: () {
+                    if (course != null) _openForm(course, task);
+                  },
+                );
+              },
+            );
+          },
         ),
       ),
     );

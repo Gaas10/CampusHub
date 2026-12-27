@@ -39,8 +39,9 @@ class InfoRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.s),
-          // Flexible lets a long value wrap instead of overflowing.
-          Flexible(
+          // Expanded lets a long value wrap instead of overflowing, and keeps
+          // a short one at the right edge.
+          Expanded(
             child: Text(
               value.isEmpty ? '—' : value,
               textAlign: TextAlign.end,

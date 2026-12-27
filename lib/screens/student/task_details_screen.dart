@@ -1,39 +1,93 @@
-// lib/screens/student/task_details_screen.dart
-// PART B · TASK 5 (your task) — Task details
-//
-// You designed this screen in your own project with demo data.
-// Bring your design here and replace the demo list with the repository stream.
-//
-// What this screen must do:
-//   1. Show the title, a type chip, the due date and time
-//      (formatDateTime(task.dueAt)) and the description.
-//   2. For the course code and name, read
-//      CourseRepository().getCourse(task.courseId) with a FutureBuilder.
-//      (Not the lecturer's name: the rules let a student read only their own
-//      users document.)
-//   3. Use InfoRow inside a Card for the details.
-//
-// Example to follow: lib/screens/common/profile_screen.dart (Part A)
-
 import 'package:flutter/material.dart';
 
+import '../../models/course_model.dart';
 import '../../models/task_model.dart';
-import '../../widgets/todo_view.dart';
+import '../../repositories/course_repository.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/formatters.dart';
+import '../../widgets/chip_label.dart';
+import '../../widgets/info_row.dart';
 
-class TaskDetailsScreen extends StatelessWidget {
+/// Everything about one task. The course name is read with its courseId.
+class TaskDetailsScreen extends StatefulWidget {
   const TaskDetailsScreen({super.key, required this.task});
 
   final TaskModel task;
 
   @override
+  State<TaskDetailsScreen> createState() => _TaskDetailsScreenState();
+}
+
+class _TaskDetailsScreenState extends State<TaskDetailsScreen> {
+  late final Future<CourseModel?> _course = CourseRepository().getCourse(
+    widget.task.courseId,
+  );
+
+  @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final task = widget.task;
+
     return Scaffold(
-      appBar: AppBar(title: Text(task.title.isEmpty ? 'Task' : task.title)),
-      body: const TodoView(
-        task: 5,
-        screen: 'Task details',
-        file: 'lib/screens/student/task_details_screen.dart',
-        example: 'lib/screens/common/profile_screen.dart',
+      appBar: AppBar(title: const Text('Task')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
+            padding: const EdgeInsets.all(AppSpacing.m),
+            children: [
+              Text(task.title, style: textTheme.headlineMedium),
+              const SizedBox(height: AppSpacing.s),
+              Wrap(
+                spacing: AppSpacing.s,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  ChipLabel(label: task.type.label),
+                  ChipLabel(
+                    label: task.isOverdue
+                        ? 'Overdue'
+                        : formatRelativeDay(task.dueAt),
+                    strong: task.isOverdue,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.l),
+              Card(
+                child: Column(
+                  children: [
+                    FutureBuilder<CourseModel?>(
+                      future: _course,
+                      builder: (context, snapshot) {
+                        final course = snapshot.data;
+                        return InfoRow(
+                          icon: Icons.menu_book_outlined,
+                          label: 'Course',
+                          // Empty shows as "—" while loading or if missing.
+                          value: course == null
+                              ? ''
+                              : '${course.code} · ${course.name}',
+                        );
+                      },
+                    ),
+                    const Divider(),
+                    InfoRow(
+                      icon: Icons.event_outlined,
+                      label: 'Due',
+                      value: formatDateTime(task.dueAt),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.l),
+              Text('Description', style: textTheme.titleMedium),
+              const SizedBox(height: AppSpacing.s),
+              Text(
+                task.description.isEmpty ? 'No description.' : task.description,
+                style: textTheme.bodyLarge,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

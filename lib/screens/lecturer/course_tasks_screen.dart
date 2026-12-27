@@ -1,23 +1,14 @@
-// lib/screens/lecturer/course_tasks_screen.dart
-// PART B · TASK 3 (your task) — Course Tasks
-//
-// What this screen must do:
-//   1. Listen to TaskRepository().watchTasksForCourse(widget.course.id),
-//      ordered by dueAt.
-//   2. Show loading, error (Try again), empty and data states.
-//   3. Each row: a ChipLabel with task.type.label, the title, and
-//      formatRelativeDay(task.dueAt) ("Tomorrow", "In 5 days").
-//   4. Tap a row: open TaskFormScreen(course: widget.course, task: task).
-//   5. The + button already opens TaskFormScreen(course: widget.course).
-//
-// Example to follow: lib/screens/admin/class_list_screen.dart (Part A)
-
 import 'package:flutter/material.dart';
 
 import '../../models/course_model.dart';
-import '../../widgets/todo_view.dart';
+import '../../models/task_model.dart';
+import '../../repositories/task_repository.dart';
+import '../../widgets/card_list.dart';
+import '../../widgets/state_views.dart';
+import '../../widgets/task_card.dart';
 import 'task_form_screen.dart';
 
+/// The tasks of one course, nearest due date first.
 class CourseTasksScreen extends StatefulWidget {
   const CourseTasksScreen({super.key, required this.course});
 
@@ -28,29 +19,61 @@ class CourseTasksScreen extends StatefulWidget {
 }
 
 class _CourseTasksScreenState extends State<CourseTasksScreen> {
-  // Your streams, controllers and other state go here.
+  late Stream<List<TaskModel>> _tasks;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  void _listen() =>
+      _tasks = TaskRepository().watchTasksForCourse(widget.course.id);
+
+  void _retry() => setState(_listen);
+
+  void _openForm([TaskModel? task]) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => TaskFormScreen(course: widget.course, task: task),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.course.code.isEmpty ? 'Course tasks' : widget.course.code,
-        ),
+        title: Text('${widget.course.code} · ${widget.course.name}'),
       ),
-      body: const TodoView(
-        task: 3,
-        screen: 'Course Tasks',
-        file: 'lib/screens/lecturer/course_tasks_screen.dart',
-        example: 'lib/screens/admin/class_list_screen.dart',
+      body: StreamBuilder<List<TaskModel>>(
+        stream: _tasks,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return ErrorView(error: snapshot.error, onRetry: _retry);
+          }
+          if (!snapshot.hasData) return const LoadingView();
+
+          final tasks = snapshot.data!;
+          if (tasks.isEmpty) {
+            return const EmptyView(
+              icon: Icons.assignment_outlined,
+              title: 'No tasks yet',
+              message: 'Tap + to add an assignment, a quiz or an exam.',
+            );
+          }
+          return CardList(
+            itemCount: tasks.length,
+            itemBuilder: (context, index) => TaskCard(
+              task: tasks[index],
+              onTap: () => _openForm(tasks[index]),
+            ),
+          );
+        },
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add task',
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => TaskFormScreen(course: widget.course),
-          ),
-        ),
+        onPressed: () => _openForm(),
         child: const Icon(Icons.add),
       ),
     );

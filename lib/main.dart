@@ -11,9 +11,7 @@ Future<void> main() async {
 
   // Connect to the campushub-eca31 project using the options that
   // `flutterfire configure` generated for this platform.
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const CampusHubApp());
 }

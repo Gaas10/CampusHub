@@ -4,12 +4,18 @@ import 'package:flutter/material.dart';
 ///
 /// Use it before every delete:
 ///   if (await confirmDelete(context, 'this faculty')) { ... }
-Future<bool> confirmDelete(BuildContext context, String what) async {
+///
+/// [message] can explain what the delete does and does not remove.
+Future<bool> confirmDelete(
+  BuildContext context,
+  String what, {
+  String message = 'This cannot be undone.',
+}) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text('Delete $what?'),
-      content: const Text('This cannot be undone.'),
+      content: Text(message),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),

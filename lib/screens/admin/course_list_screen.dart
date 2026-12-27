@@ -1,24 +1,19 @@
-// lib/screens/admin/course_list_screen.dart
-// PART B · TASK 1 (your task) — Courses: the list
-//
-// What this screen must do:
-//   1. Listen to CourseRepository().watchCourses() with a StreamBuilder.
-//   2. Show loading, error (Try again), empty and data states
-//      (LoadingView, ErrorView and EmptyView in lib/widgets/state_views.dart).
-//   3. Each row: code, name, class name, lecturer name. A course stores only
-//      classId and lecturerId, so also read ClassRepository().watchClasses() and
-//      UserRepository().watchLecturers() and build id → name maps, the way
-//      class_list_screen.dart shows the faculty name of each class.
-//   4. Tap a row: open CourseFormScreen(course: course).
-//   5. The + button already opens CourseFormScreen() to add a course.
-//
-// Example to follow: lib/screens/admin/class_list_screen.dart (Part A)
-
 import 'package:flutter/material.dart';
 
-import '../../widgets/todo_view.dart';
+import '../../models/class_model.dart';
+import '../../models/course_model.dart';
+import '../../models/user_model.dart';
+import '../../repositories/class_repository.dart';
+import '../../repositories/course_repository.dart';
+import '../../repositories/user_repository.dart';
+import '../../widgets/card_list.dart';
+import '../../widgets/state_views.dart';
 import 'course_form_screen.dart';
 
+/// All courses, with the name of each course's class and lecturer.
+///
+/// A course stores only classId and lecturerId, so this screen also listens
+/// to the classes and the lecturers and builds two maps  id → name.
 class CourseListScreen extends StatefulWidget {
   const CourseListScreen({super.key});
 
@@ -27,24 +22,102 @@ class CourseListScreen extends StatefulWidget {
 }
 
 class _CourseListScreenState extends State<CourseListScreen> {
-  // Your streams, controllers and other state go here.
+  late Stream<List<CourseModel>> _courses;
+  late Stream<List<ClassModel>> _classes;
+  late Stream<List<UserModel>> _lecturers;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  void _listen() {
+    _courses = CourseRepository().watchCourses();
+    _classes = ClassRepository().watchClasses();
+    _lecturers = UserRepository().watchLecturers();
+  }
+
+  void _retry() => setState(_listen);
+
+  void _openForm([CourseModel? course]) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (_) => CourseFormScreen(course: course)));
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Courses')),
-      body: const TodoView(
-        task: 1,
-        screen: 'Courses: the list',
-        file: 'lib/screens/admin/course_list_screen.dart',
-        example: 'lib/screens/admin/class_list_screen.dart',
+      body: StreamBuilder<List<ClassModel>>(
+        stream: _classes,
+        builder: (context, classSnapshot) => StreamBuilder<List<UserModel>>(
+          stream: _lecturers,
+          builder: (context, lecturerSnapshot) =>
+              StreamBuilder<List<CourseModel>>(
+                stream: _courses,
+                builder: (context, courseSnapshot) =>
+                    _buildList(classSnapshot, lecturerSnapshot, courseSnapshot),
+              ),
+        ),
       ),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Add course',
-        onPressed: () => Navigator.of(context)
-            .push(MaterialPageRoute(builder: (_) => const CourseFormScreen())),
+        onPressed: () => _openForm(),
         child: const Icon(Icons.add),
       ),
+    );
+  }
+
+  Widget _buildList(
+    AsyncSnapshot<List<ClassModel>> classSnapshot,
+    AsyncSnapshot<List<UserModel>> lecturerSnapshot,
+    AsyncSnapshot<List<CourseModel>> courseSnapshot,
+  ) {
+    final error =
+        classSnapshot.error ?? lecturerSnapshot.error ?? courseSnapshot.error;
+    if (error != null) return ErrorView(error: error, onRetry: _retry);
+    if (!classSnapshot.hasData ||
+        !lecturerSnapshot.hasData ||
+        !courseSnapshot.hasData) {
+      return const LoadingView();
+    }
+
+    final courses = courseSnapshot.data!;
+    if (courses.isEmpty) {
+      return const EmptyView(
+        icon: Icons.menu_book_outlined,
+        title: 'No courses yet',
+        message:
+            'Tap + to add one. A course needs a class and a lecturer, '
+            'so add those first.',
+      );
+    }
+
+    final classNames = {for (final c in classSnapshot.data!) c.id: c.name};
+    final lecturerNames = {
+      for (final user in lecturerSnapshot.data!) user.id: user.fullName,
+    };
+
+    return CardList(
+      itemCount: courses.length,
+      itemBuilder: (context, index) {
+        final course = courses[index];
+        final className = classNames[course.classId] ?? 'Unknown class';
+        final lecturerName =
+            lecturerNames[course.lecturerId] ?? 'Unknown lecturer';
+        return Card(
+          clipBehavior: Clip.antiAlias,
+          child: ListTile(
+            leading: const Icon(Icons.menu_book_outlined),
+            title: Text('${course.code} · ${course.name}'),
+            subtitle: Text('$className · $lecturerName'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => _openForm(course),
+          ),
+        );
+      },
     );
   }
 }

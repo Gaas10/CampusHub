@@ -1,6 +1,5 @@
 import 'package:campushub/widgets/confirm_dialog.dart';
 import 'package:campushub/widgets/role_shell.dart';
-import 'package:campushub/widgets/todo_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -80,29 +79,5 @@ void main() {
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
     expect(await answer, isTrue);
-  });
-
-  testWidgets('TodoView names the task and the file', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: TodoView(
-            task: 1,
-            screen: 'Course list',
-            file: 'lib/screens/admin/course_list_screen.dart',
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('Part B · Task 1'), findsOneWidget);
-    expect(find.text('Course list'), findsOneWidget);
-    expect(
-      find.textContaining(
-        'lib/screens/admin/course_list_screen.dart',
-        findRichText: true,
-      ),
-      findsOneWidget,
-    );
   });
 }

@@ -58,6 +58,8 @@ class TaskModel {
   final String createdBy;
   final DateTime? createdAt;
 
+  bool get isOverdue => dueAt.isBefore(DateTime.now());
+
   factory TaskModel.fromFirestore(String id, Map<String, dynamic> data) {
     return TaskModel(
       id: id,

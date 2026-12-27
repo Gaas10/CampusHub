@@ -1,23 +1,13 @@
-// lib/screens/student/news_screen.dart
-// PART B · TASK 5 (your task) — News
-//
-// You designed this screen in your own project with demo data.
-// Bring your design here and replace the demo list with the repository stream.
-//
-// What this screen must do:
-//   1. Listen to AnnouncementRepository().watchAnnouncements().
-//   2. Show loading, error (Try again), empty and data states.
-//   3. Important announcements first, highlighted with
-//      ChipLabel(label: 'Important', strong: true).
-//   4. Each card: title, office, date and the message.
-//
-// Example to follow: lib/screens/admin/faculty_list_screen.dart (Part A)
-
 import 'package:flutter/material.dart';
 
-import '../../theme/app_theme.dart';
-import '../../widgets/todo_view.dart';
+import '../../models/announcement_model.dart';
+import '../../repositories/announcement_repository.dart';
+import '../../widgets/announcement_card.dart';
+import '../../widgets/card_list.dart';
+import '../../widgets/state_views.dart';
+import '../../widgets/tab_page.dart';
 
+/// The student's News tab: important announcements first, then the newest.
 class NewsScreen extends StatefulWidget {
   const NewsScreen({super.key});
 
@@ -26,37 +16,45 @@ class NewsScreen extends StatefulWidget {
 }
 
 class _NewsScreenState extends State<NewsScreen> {
-  // Your streams, controllers and other state go here.
+  late Stream<List<AnnouncementModel>> _announcements;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  void _listen() =>
+      _announcements = AnnouncementRepository().watchAnnouncements();
+
+  void _retry() => setState(_listen);
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.m,
-                AppSpacing.l,
-                AppSpacing.m,
-                0,
-              ),
-              child: Text(
-                'News',
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
-            ),
-            const Expanded(
-              child: TodoView(
-                task: 5,
-                screen: 'News',
-                file: 'lib/screens/student/news_screen.dart',
-                example: 'lib/screens/admin/faculty_list_screen.dart',
-              ),
-            ),
-          ],
-        ),
+    return TabPage(
+      title: 'News',
+      child: StreamBuilder<List<AnnouncementModel>>(
+        stream: _announcements,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return ErrorView(error: snapshot.error, onRetry: _retry);
+          }
+          if (!snapshot.hasData) return const LoadingView();
+
+          final announcements = snapshot.data!;
+          if (announcements.isEmpty) {
+            return const EmptyView(
+              icon: Icons.campaign_outlined,
+              title: 'No news yet',
+              message: 'Announcements from the university appear here.',
+            );
+          }
+          return CardList(
+            itemCount: announcements.length,
+            itemBuilder: (context, index) =>
+                AnnouncementCard(announcement: announcements[index]),
+          );
+        },
       ),
     );
   }

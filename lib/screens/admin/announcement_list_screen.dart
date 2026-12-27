@@ -1,23 +1,14 @@
-// lib/screens/admin/announcement_list_screen.dart
-// PART B · TASK 4 (your task) — News: the list of announcements
-//
-// What this screen must do:
-//   1. Listen to AnnouncementRepository().watchAnnouncements() (newest first).
-//   2. Show loading, error (Try again), empty and data states.
-//   3. Important first: put the isImportant announcements at the top and mark
-//      them with ChipLabel(label: 'Important', strong: true).
-//   4. Each row: title, office and the date (formatDate(createdAt)).
-//   5. Tap a row: open AnnouncementFormScreen(announcement: announcement).
-//   6. The + button already opens AnnouncementFormScreen() to add one.
-//
-// Example to follow: lib/screens/admin/faculty_list_screen.dart (Part A)
-
 import 'package:flutter/material.dart';
 
-import '../../theme/app_theme.dart';
-import '../../widgets/todo_view.dart';
+import '../../models/announcement_model.dart';
+import '../../repositories/announcement_repository.dart';
+import '../../widgets/announcement_card.dart';
+import '../../widgets/card_list.dart';
+import '../../widgets/state_views.dart';
+import '../../widgets/tab_page.dart';
 import 'announcement_form_screen.dart';
 
+/// The admin's News tab: important announcements first, then the newest.
 class AnnouncementListScreen extends StatefulWidget {
   const AnnouncementListScreen({super.key});
 
@@ -26,44 +17,57 @@ class AnnouncementListScreen extends StatefulWidget {
 }
 
 class _AnnouncementListScreenState extends State<AnnouncementListScreen> {
-  // Your streams, controllers and other state go here.
+  late Stream<List<AnnouncementModel>> _announcements;
+
+  @override
+  void initState() {
+    super.initState();
+    _listen();
+  }
+
+  void _listen() =>
+      _announcements = AnnouncementRepository().watchAnnouncements();
+
+  void _retry() => setState(_listen);
+
+  void _openForm([AnnouncementModel? announcement]) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AnnouncementFormScreen(announcement: announcement),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.m,
-                AppSpacing.l,
-                AppSpacing.m,
-                0,
-              ),
-              child: Text(
-                'News',
-                style: Theme.of(context).textTheme.headlineLarge,
-              ),
+    return TabPage(
+      title: 'News',
+      addTooltip: 'Add announcement',
+      onAdd: () => _openForm(),
+      child: StreamBuilder<List<AnnouncementModel>>(
+        stream: _announcements,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return ErrorView(error: snapshot.error, onRetry: _retry);
+          }
+          if (!snapshot.hasData) return const LoadingView();
+
+          final announcements = snapshot.data!;
+          if (announcements.isEmpty) {
+            return const EmptyView(
+              icon: Icons.campaign_outlined,
+              title: 'No announcements yet',
+              message: 'Tap + to publish the first one.',
+            );
+          }
+          return CardList(
+            itemCount: announcements.length,
+            itemBuilder: (context, index) => AnnouncementCard(
+              announcement: announcements[index],
+              onTap: () => _openForm(announcements[index]),
             ),
-            const Expanded(
-              child: TodoView(
-                task: 4,
-                screen: 'News: the list of announcements',
-                file: 'lib/screens/admin/announcement_list_screen.dart',
-                example: 'lib/screens/admin/faculty_list_screen.dart',
-              ),
-            ),
-          ],
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Add announcement',
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const AnnouncementFormScreen()),
-        ),
-        child: const Icon(Icons.add),
+          );
+        },
       ),
     );
   }

@@ -234,4 +234,29 @@ void main() {
     expect(AnnouncementModel.fromFirestore('x', {}).isImportant, isFalse);
     expect(EventModel.fromFirestore('x', {}).audience, EventAudience.everyone);
   });
+
+  test('EventModel.isFor checks the audience', () {
+    EventModel event(EventAudience audience) => EventModel(
+      id: 'e1',
+      title: 'Workshop',
+      category: EventCategory.workshop,
+      description: '',
+      startAt: DateTime(2026),
+      endAt: DateTime(2026),
+      place: 'Hall A',
+      organizer: 'IT office',
+      audience: audience,
+      facultyId: audience == EventAudience.faculty ? 'f1' : null,
+      classId: audience == EventAudience.class_ ? 'c1' : null,
+      createdBy: 'admin',
+    );
+    bool sees(EventAudience audience, String classId, String facultyId) =>
+        event(audience).isFor(classId: classId, facultyId: facultyId);
+
+    expect(sees(EventAudience.everyone, 'c9', 'f9'), isTrue);
+    expect(sees(EventAudience.faculty, 'c9', 'f1'), isTrue);
+    expect(sees(EventAudience.faculty, 'c1', 'f9'), isFalse);
+    expect(sees(EventAudience.class_, 'c1', 'f9'), isTrue);
+    expect(sees(EventAudience.class_, 'c9', 'f1'), isFalse);
+  });
 }

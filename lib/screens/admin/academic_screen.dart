@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_theme.dart';
-import '../../widgets/chip_label.dart';
 import 'class_list_screen.dart';
 import 'course_list_screen.dart';
 import 'faculty_list_screen.dart';
@@ -55,7 +54,6 @@ class AcademicScreen extends StatelessWidget {
               icon: Icons.menu_book_outlined,
               title: 'Courses',
               subtitle: 'A course belongs to a class and has a lecturer',
-              badge: 'Part B',
               onTap: () => _open(context, const CourseListScreen()),
             ),
           ],
@@ -71,14 +69,12 @@ class _HubCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.badge,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -118,10 +114,6 @@ class _HubCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (badge != null) ...[
-                const SizedBox(width: AppSpacing.s),
-                ChipLabel(label: badge!),
-              ],
               const SizedBox(width: AppSpacing.s),
               Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
             ],

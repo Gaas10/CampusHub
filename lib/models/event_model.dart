@@ -96,6 +96,15 @@ class EventModel {
   final String createdBy;
   final DateTime? createdAt;
 
+  /// Is this event for a student of this class and faculty?
+  bool isFor({required String classId, required String facultyId}) {
+    return switch (audience) {
+      EventAudience.everyone => true,
+      EventAudience.faculty => this.facultyId == facultyId,
+      EventAudience.class_ => this.classId == classId,
+    };
+  }
+
   factory EventModel.fromFirestore(String id, Map<String, dynamic> data) {
     final startAt = (data['startAt'] as Timestamp?)?.toDate() ?? DateTime.now();
     return EventModel(
