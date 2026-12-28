@@ -174,14 +174,14 @@ To change them, edit the file, then paste it into **Firestore › Rules › Publ
 | Name | Email | Role |
 |---|---|---|
 | Amina Yusuf | amina@campushub.test | admin |
-| a lecturer | e.g. ibrahim@campushub.test | lecturer |
-| a student | e.g. hodan@campushub.test | student |
+| Ibrahim Ahmed | ibrahim@campushub.test | lecturer |
+| Hodan Ali | hodan@campushub.test | student (BCA-sem 7) |
 
-Create each login in **Authentication › Users**, then add the profile in the app: **People › +**. Only the first admin needs a `users` document made by hand (see `README.md`). Never write passwords in this repository.
+The database holds sample faculties, classes, courses, tasks, events and news. To add a person, create the login in **Authentication › Users**, then the profile in the app: **People › +**. Only the first admin needs a `users` document made by hand (see `README.md`). Never write passwords in this repository.
 
 ## 10. Status
 
-Phase 3, Milestones 4–8 are done, and Milestone 9 (clean-up and release) is in progress. See `docs/PROJECT_REPORT.md` for the tests and the known limits, and `docs/PHASE3_BRIEF.md` for the plan.
+Phase 3 is done (Milestones 4–9), released as `v1.0`. See `docs/PROJECT_REPORT.md` for the tests and the known limits, and `docs/PHASE3_BRIEF.md` for the plan.
 
 ## 11. Rules for Claude Code
 

@@ -1,8 +1,8 @@
 # CampusHub: project report
 
-Date: 28 December 2026. State of the branch `phase2-wip` after Phase 3, Milestones 4 to 9, before the release.
+Date: 28 December 2026. State of release `v1.0`, after Phase 3, Milestones 4 to 9.
 
-**In one sentence:** the app is complete for all three roles, with live Firestore data on every screen, and it still has to be checked once on the real Firebase project before `v1.0`.
+**In one sentence:** the app is complete for all three roles, with live Firestore data on every screen, and it was checked on the real Firebase project with an account of each role.
 
 ## 1. What is finished
 
@@ -33,9 +33,10 @@ The folders, the database and the repository methods are described in [`CLAUDE.m
 | Student | Cannot create a task or an event, or change their own role: the rules refuse it |
 | Connection lost | The app shows a clear message, and **Try again** works when the connection is back |
 
+**On the real project `campushub-eca31`:** a release build was opened with an admin, a lecturer and a student account. Every tab showed the right data. The admin added and deleted an announcement, and the lecturer added and deleted a task. The published rules refused a student who tried to create a task or become admin.
+
 ## 3. Not tested yet
 
-- **The admin, lecturer and student screens on the real project `campushub-eca31`.** The emulator uses the same rules, but this check should be done before the release.
 - **Android.** The project is set up for it, but no Android build was made in Phase 3.
 - **The largest system text size,** and a screen reader.
 - `FacultyRepository` and `ClassRepository` have no tests of their own.
@@ -48,8 +49,3 @@ The folders, the database and the repository methods are described in [`CLAUDE.m
 - **A profile without `fullName` is missing from People,** because the list is sorted by that field. This only happens to profiles typed by hand in the console.
 - **Any signed-in user can read all tasks and events.** The app shows each student only their own, but the rules do not hide the others.
 - **Only web and Android are connected to Firebase.** On other platforms the app stops at start.
-
-## 5. Left before `v1.0`
-
-1. Check every tab on the real project with an admin, a lecturer and a student account.
-2. Merge `phase2-wip` into `main`, tag it `v1.0` and push both.
