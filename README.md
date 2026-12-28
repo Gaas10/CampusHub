@@ -30,9 +30,22 @@ The people and data are examples.
 
 ## Run it with your own Firebase project
 
-You need Flutter 3.47 or newer, Chrome, Node.js and a Google account.
+Follow the steps in order. You do not need to change any code.
 
-**1. Get the code**
+**You need:** Flutter 3.47 or newer, Chrome, [Node.js](https://nodejs.org) and a Google account.
+
+> **On Windows,** if PowerShell blocks these commands, use `firebase.cmd` instead of `firebase`, and `flutterfire.bat` instead of `flutterfire`.
+
+### Step 1: Create a Firebase project
+
+1. Open <https://console.firebase.google.com> and create a new project.
+2. Open **Authentication › Sign-in method** and enable **Email/Password**.
+3. Open **Firestore Database** and create a database in **production mode**.
+4. Open **Project settings** and copy your **Project ID**. You need it in step 5.
+
+You do not need to add an app in the console. Step 5 does it for you.
+
+### Step 2: Get the code
 
 ```bash
 git clone https://github.com/Gaas10/CampusHub.git
@@ -40,50 +53,115 @@ cd CampusHub
 flutter pub get
 ```
 
-**2. Create a Firebase project** at <https://console.firebase.google.com>. In it:
+### Step 3: Install the Firebase tools (once per computer)
 
-- open **Authentication › Sign-in method** and enable **Email/Password**;
-- open **Firestore Database** and create a database in **production mode**.
+Check if you already have them:
 
-**3. Connect the app to your project.** This replaces `lib/firebase_options.dart` with your own keys.
+```bash
+firebase --version
+```
+
+If you see a version number, go to step 4. If the command is not found, install them:
 
 ```bash
 npm install -g firebase-tools
-firebase login
-dart pub global activate flutterfire_cli
-flutterfire configure --platforms=android,web
 ```
 
-Choose **your own** project in the list, and answer **yes** if it asks to replace `firebase_options.dart`. If it asks to **reuse** the values in `firebase.json`, answer **no**: that file still points to the project of this repository.
+### Step 4: Log in to Firebase (once per computer)
 
-Then check it: open `lib/firebase_options.dart`. Every `projectId` must be the ID of your project. If it still says `campushub-eca31`, the app is using the lecturer's database.
+See which account is logged in:
 
-On Windows, if `flutterfire` is not found, add `%LOCALAPPDATA%\Pub\Cache\bin` to your PATH and open a new terminal.
+```bash
+firebase login:list
+```
 
-**4. Publish the security rules.** Copy everything in [`firestore.rules`](firestore.rules) into **Firestore › Rules** in the console and click **Publish**. No indexes are needed.
+| What you see | What to do |
+|---|---|
+| Your own email | Go to step 5. |
+| No account | Run `firebase login`. |
+| Another person's email | Run `firebase logout`, then `firebase login`. |
 
-**5. Create the first admin.** The app cannot do this, because only an admin may create profiles.
+Use the same Google account that you used in step 1.
 
-1. In **Authentication › Users**, click **Add user** (email and password) and copy the **User UID**.
-2. In **Firestore › Data**, create the collection `users` with a document whose **ID is that UID** and these fields:
+### Step 5: Connect the app to your project
 
-| Field | Type | Example |
+Install the FlutterFire tool (once per computer):
+
+```bash
+dart pub global activate flutterfire_cli
+```
+
+Then run this inside the `CampusHub` folder. Write your own Project ID in place of `YOUR-PROJECT-ID`:
+
+```bash
+flutterfire configure --project=YOUR-PROJECT-ID --platforms=android,web
+```
+
+- `--project` is the Firebase project to connect to.
+- `--platforms` is where the app will run: Android and the web.
+
+If it asks to override `firebase_options.dart`, answer **yes**.
+
+**Check it:** open `lib/firebase_options.dart`. Every `projectId` must be your Project ID. If you still see `campushub-eca31`, the app is not connected to your project, so run the command again.
+
+### Step 6: Publish the security rules
+
+1. Open the file [`firestore.rules`](firestore.rules) and copy everything in it.
+2. In the Firebase console, open **Firestore Database › Rules**.
+3. Delete the old text, paste the new rules and click **Publish**.
+
+### Step 7: Create the first admin
+
+Every user has two parts:
+
+- a **login** in Authentication: the email and password;
+- a **profile** in Firestore: the name and the role.
+
+The **User UID** connects them: the ID of the profile document must be the same as the UID of the login.
+
+**First, create the login:**
+
+1. Open **Authentication › Users** and click **Add user**.
+2. Write an email and a password, and save.
+3. Copy the **User UID** of the new user.
+
+**Then, create the profile:**
+
+1. Open **Firestore Database › Data** and click **Start collection**.
+2. In **Collection ID**, write `users`.
+3. In **Document ID**, paste the **User UID**. Do not use Auto-ID.
+4. Add these five fields and click **Save**:
+
+| Field | Type | Value |
 |---|---|---|
-| `fullName` | string | `Amina Yusuf` |
-| `email` | string | `amina@campushub.test` |
-| `universityId` | string | `A-001` |
+| `fullName` | string | your name, for example `Amina Yusuf` |
+| `email` | string | the same email as the login |
+| `universityId` | string | for example `A-001` |
 | `role` | string | `admin` |
-| `createdAt` | timestamp | now |
+| `createdAt` | timestamp | today's date |
 
-Type the field names exactly like this: capital letters count, and there must be no space before or after the name. If `role` is misspelled, the app opens as a student.
+Write the field names exactly as in the table. Capital letters matter, and there must be no spaces before or after a name.
 
-**6. Run it**
+### Step 8: Run the app and log in
 
 ```bash
 flutter run -d chrome
 ```
 
-**7. Add the rest in the app,** logged in as the admin, in this order: faculty → class → people → courses. For each new person, first create the login in **Authentication › Users**, then paste the UID into **People › +**.
+Log in with the email and password from step 7. You are an admin if you see these tabs: **Academic, People, Events, News, Profile**.
+
+### Step 9: Add your data
+
+You create the `users` collection by hand only once. The app creates all the other collections. As the admin, add things in this order:
+
+1. a **faculty**
+2. a **class**
+3. the **people** (lecturers and students)
+4. the **courses**
+
+To add a person, first create their login in **Authentication › Users** and copy the UID. Then, in the app, open **People**, tap **+** and paste the UID.
+
+After that, a lecturer can log in and add tasks, and the students of that class will see them.
 
 ## Check the code
 
@@ -98,8 +176,9 @@ The tests use a fake database in memory, so they never touch your Firebase proje
 
 | What you see | What to do |
 |---|---|
+| `flutterfire` is not found (Windows) | Add `%LOCALAPPDATA%\Pub\Cache\bin` to your PATH, then open a new terminal. |
 | "Cannot reach the database" | The connection to Firestore failed. Check the internet, then tap **Try again**. If other websites work, try another network, for example a phone hotspot. |
-| "Your account has no profile yet" | The login exists, but `users/{uid}` does not. Check that the document ID is the UID. |
+| "Your account has no profile yet" | The login exists, but the profile does not. In the `users` collection, the document ID must be the User UID (step 7). |
 | An admin sees the student app | Check the `role` field: the name must be exactly `role` and the value exactly `admin`. |
 | "You do not have permission for this" | Publish `firestore.rules`, and check the role of the account. |
 
