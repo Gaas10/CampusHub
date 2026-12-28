@@ -1,6 +1,6 @@
 # CampusHub: project report
 
-Date: 28 December 2026. State of release `v1.0`, after Phase 3, Milestones 4 to 9.
+Date: 28 December 2026. State of the app after Phase 3, Milestones 4 to 9.
 
 **In one sentence:** the app is complete for all three roles, with live Firestore data on every screen, and it was checked on the real Firebase project with an account of each role.
 

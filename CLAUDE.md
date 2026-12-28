@@ -181,7 +181,7 @@ The database holds sample faculties, classes, courses, tasks, events and news. T
 
 ## 10. Status
 
-Phase 3 is done (Milestones 4–9), released as `v1.0`. See `docs/PROJECT_REPORT.md` for the tests and the known limits, and `docs/PHASE3_BRIEF.md` for the plan.
+Phase 3 is done (Milestones 4–9). See `docs/PROJECT_REPORT.md` for the tests and the known limits, and `docs/PHASE3_BRIEF.md` for the plan.
 
 ## 11. Rules for Claude Code
 
