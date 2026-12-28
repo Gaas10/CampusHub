@@ -54,6 +54,12 @@ dart pub global activate flutterfire_cli
 flutterfire configure --platforms=android,web
 ```
 
+Choose **your own** project in the list, and answer **yes** if it asks to replace `firebase_options.dart`. If it asks to **reuse** the values in `firebase.json`, answer **no**: that file still points to the project of this repository.
+
+Then check it: open `lib/firebase_options.dart`. Every `projectId` must be the ID of your project. If it still says `campushub-eca31`, the app is using the lecturer's database.
+
+On Windows, if `flutterfire` is not found, add `%LOCALAPPDATA%\Pub\Cache\bin` to your PATH and open a new terminal.
+
 **4. Publish the security rules.** Copy everything in [`firestore.rules`](firestore.rules) into **Firestore › Rules** in the console and click **Publish**. No indexes are needed.
 
 **5. Create the first admin.** The app cannot do this, because only an admin may create profiles.
